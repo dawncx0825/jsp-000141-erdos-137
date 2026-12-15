@@ -1,0 +1,724 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,geometry,microtype}
+\geometry{margin=1in}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\rd}{\mathrm d}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\rad}{\operatorname{rad}}
+\title{Powerful products of consecutive integers}
+\author{Xiru An}
+\date{15 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a computer-assisted proof that every product of at least
+three consecutive positive integers has a prime divisor of multiplicity
+one. We use two preprints of OpenAI on absolute spectral heights and
+powerful progressions. On a degree-twelve cover, selecting one real
+embedding of the coefficient field and varying the order with frequency
+gives a classification of triples away from 2 and 3. For longer
+intervals a single rational mark suffices. We assign each prime to
+one position of maximal valuation and balance the flag heights by a
+real change of metric. This excludes every length at least 128 without
+searching over starting points.
+\end{abstract}
+
+\section{Statements and context}
+For $m\ge1$ write $P(m)=\prod_{p\parallel m}p$. A positive integer
+is powerful if $P(m)=1$, including $m=1$.
+\begin{theorem}\label{all}
+For all integers $a\ge1$ and $k\ge3$ there is a prime $p$ with
+\[
+ p\parallel a(a+1)\cdots(a+k-1).
+\]
+\end{theorem}
+This answers the existence question in Erd\H{o}s Problem 137
+\cite{problem} in the negative. The threshold is sharp since
+$8\cdot9$ is powerful. The perfect-power theorem of
+Erd\H{o}s and Selfridge \cite{ES} does not rule out powerful products.
+Even the result of \cite{W} on three consecutive powerful numbers
+leaves a difficulty here. A prime occurring once in one term may
+divide another term. For example, in $48,49,50$ the two even
+terms share 2 and the sole simple prime of the product is 3.
+
+\begin{theorem}\label{main}
+For integers $N\ge2$,
+\[
+ P(N^3-N)\mid 6\quad\Longleftrightarrow\quad N\in\{2,3,49\}.
+\]
+Consequently no product of $3$ through $12$ consecutive positive
+integers is powerful.
+\end{theorem}
+
+\paragraph{Inputs and scope.}
+We use Theorems 2.1 and 10.2 and Lemmas 2.4 and 10.3 of
+\cite{S}, together with the local calculations and geometry in
+Section 15 of \cite{W}. We rely on these recent preprint results
+as stated. Their underlying theory has not been independently
+verified here. We give the specialization in detail since neither
+the progression bound nor the pair tables in \cite{W} give
+Theorem~\ref{main}. Our finite computations are separate from theirs.
+
+Kearney's formal argument \cite{K}, building on work of Left to Solve
+contributors, gives finiteness of the exceptional pairs. A threshold
+for sufficiently long blocks leaves individual short lengths to decide.
+Venkat \cite[Theorem 3.1]{V} proves a linear lower bound for the number
+of simple primes for $k^{1+\delta}\le X\le k^{A_0}$ with $A_0$ fixed,
+where $X$ is the last term. Liu \cite{L} bounds the largest powerful
+divisor for any fixed number of shifts.
+Here the short-block analysis in Sections 2 and 3 treats all $k\le17$.
+Section 4 handles every $k\ge18$ directly, without a bound on $X$
+in terms of $k$ as a hypothesis.
+
+\section{A height comparison at one embedding}
+Use natural logarithms throughout. Let $H=\log N$ and suppose $N\ge2^{44}$.
+Write $m_p=v_p(N)$, $r_p=v_p(N^2-1)$ and $F=\Q(\sqrt3)$.
+We follow \cite[Section 15]{W} with denominator one. Put
+\[
+ z^6-z^{-6}=2iN,\qquad
+ U=\begin{pmatrix}1&\zeta\\1&\zeta^{-1}\end{pmatrix},
+ \qquad \zeta=e^{\pi i/6},\qquad L(t)=(t,1)U.
+\]
+Take $E=F([L(z)])$ and $P=[L(z)]$ (a projective point, distinguished
+from the arithmetic function by its argument).
+By \cite[Lemma 15.6]{W}, $E/\Q$ is Galois and totally imaginary,
+$P\notin\mathbb P^1(F)$ and the conjugates over $F$ have split ratios
+among the twelve solutions of this equation. Use the metric
+$\|vU^{-1}\|_2$ at each embedding, with the corresponding image of $U$.
+Changing the extension swaps coordinates. These are conjugation-compatible
+Hermitian metrics of determinant one since $\det U=-i$.
+Every $F$-automorphism of $E$ preserves this height.
+For $t^{12}=1$ the line $[L(t)]$ is defined over $F$ and has height
+$h_0=(\log 2)/2$. By \cite[(15.5)]{W},
+\[
+ h(P)=h+\tfrac12\log(1+e^{-4h}),\qquad
+ h=\tfrac1{12}\log(N+\sqrt{N^2-1}).
+\]
+In particular $2h(P)\le(H+\log 2)/6+0.00009$, since
+$N^{-1/3}<0.00009$.
+
+At $v\mid p$ use weights $n_v=[E_v:\Q_p]/[E:\Q]$.
+The following table records exactly what we use of
+\cite[Section 15.4, (15.9), (15.11)]{W}, with valuations in units
+of $\log p$. At an active place ($m=m_p\ge2$), the mark has a
+coordinate $s$ relative to a basis over $\OO_F$, first row primitive on some $[L(t)]$, with
+$\nu_v(s)\ge c\log p$ and first bracket coefficient of valuation
+at least $d\log p$. At inactive places use the coordinate basis in an order giving an integral chart,
+$c=0$, $d=-\Delta$. The first coefficient is computed over
+$F_w$ with parameter $\pi_w-[\pi_w^\flat]$, where $w$ lies below $v$.
+\[
+\begin{array}{c|ccc}
+ &p>3&p=3&p=2\\ \hline
+ (c,d)\ (m\ge2)&(m,m-1)&(m-1,m-3/2)&(m-1,m-1)\\
+ \Delta\ (m=1)&0&1/2&1/2\\
+ \Delta\ (m=0)&\tfrac12{\bf1}_{r_p=1}&(3/2-r_3/2)_+&1
+\end{array}
+\]
+In particular at $3\nmid N$ one has $r_3\ge1$.
+The wedge estimate \cite[Lemma 15.8]{W} gives
+$\sum_{v:\alpha_v=\alpha}n_v c\log p\le h(P)+h_0$
+for each active flag line $\alpha$.
+
+\subsection{Choice of orders and normalization}
+Let $a(u)$ be the order profile, equal to 2 for $1\le u<10/3$,
+1 for $10/3\le u<25/3$, and zero elsewhere.
+In reciprocal frequency $t=1/u$, take $q=3/25$, $l=3/10$.
+The intervals $(q,l),(l,1)$ have orders $1,2$ respectively.
+Put $R=\int a(u)\,\rd u/u^2=2-l-q$ and $D=2(1-l)/R$.
+For now let $w_v$ be nonnegative weights supported at active places.
+
+Use \cite[Theorem 10.2, (10.5)]{S} directly. The common-real-metric
+hypothesis of its Theorem 10.9 would require extra justification here.
+For $g\in G=\Gal(E/\Q)$ set
+\[
+ a_g=a\, {\bf1}_{g|_F=1},\qquad \Lambda_g=g^{-1}P
+ \quad(g\in\Gal(E/F)).
+\]
+Thus every evaluated line $g\Lambda_g$ is $P$. Use $b_g=a_g$ as
+envelopes, permitted by (10.3) since every complex conjugation fixes $F$.
+For each selected automorphism, put its two pieces in a single class,
+as allowed by the single-automorphism clause in \cite[Definition 9.13]{S}.
+The clipping correction vanishes. The conjugation edges stay in the
+selected half or in its complement. Taking the positive reflection cost,
+the archimedean form divided by $|G|$ is
+$(C_P(a)+D_+(a))/2$. Indeed the same-automorphism terms occur
+$|G|/2$ times and each conjugation gives $|G|/4$ selected unordered
+pairs, exactly half the counts in the proof for common orders in
+\cite[Section 10.3]{S}. The height term is $Rh(P)/2$.
+
+Apply \cite[Lemma 10.3, (10.6)--(10.7)]{S} with only the identity
+embedding of $F$ selected. In its notation $V_v,C_v$ below denote
+the pivot sum and scalar contact over $F$, and $\delta_v$ denotes
+the valuation of the local different of $F/\Q$ at the selected embedding.
+Multiplication of (10.5) by two now gives, under stability,
+\begin{equation}\label{master}
+ \sum_v n_v(V_v-2w_v h(\alpha_v))
+ \le R h(P)+\frac{C_P(a)+D_+(a)}2+
+ \frac12\sum_v n_v C_v+\frac{\log12}{8}\int a^2\,\frac{\rd u}{u^2}.
+\end{equation}
+Here $\sum n_v\delta_v=(\log12)/2$. The factor two on the flag
+height is essential. No discriminant of $E$ occurs.
+
+\subsection{Pivots}
+An isolated order-one slot at frequency $u$ contributes at least
+$\min(uw_v/2,c\log p-uw_v/2)$, and an order-two slot at least
+$\min(uw_v,d\log p,2c\log p-uw_v)$ against $\rd u/u^2$.
+For clarity, the calculation of \cite[Lemma 2.4]{S} works in the
+relative frame as follows. On the component of the selected slot
+transport Frobenius to shift zero. This replaces the bracket shifts
+by $\pm x/2$, $x=uw_v$, and uses the local parameter above.
+The shifted row has entries $U_1=T_{x/2}$ and
+$V_1+\xi ZT_{-x/2}$ modulo $\xi^2$, with
+$V_1=\langle s\rangle T_{-x/2}$, $\nu(\theta Z)\ge d\log p$.
+The smaller valuation $r$ of $U_1,V_1$ is the first pivot.
+Subtract the bracket ratio times the pivot column from the other
+column and multiply the pivot column by $\xi$. The ratio is integral
+by divisibility of brackets. On dividing by $\xi$, the second
+pivot is at least the minimum of $r$ and $d\log p-r$.
+This proves both estimates (with the actual valuation of $s$ in
+the first pivot). For the second choice of pivot the other entry
+has valuation at least $d\log p+x/2-\nu(s)$.
+We spell out the identification with the relative Witt ring in
+\cite{W}. Fix the embedding $\iota_v$, put $K=\iota_v(F_w)$,
+and write $j$ for the Frobenius shift. In \cite[Sections 6.2 and 10.2]{S}
+the component indexed by $(w,\mathrm{Fr}^{-j}\bar\iota_v)$
+is carried by $\varphi^j\otimes1$ to the zero-shift component
+\[
+ B=A_{\rm inf}\otimes_{W(k_w)}\OO_{F_w}
+\]
+with the residue embedding induced by $\iota_v$. Evaluation becomes
+the ordinary evaluation there, and $\pi_w-[z_j]$ becomes
+$\pi_w-[z_j^{p^j}]$ with $(z_j^{p^j})^\sharp=\iota_v(\pi_w)$.
+The bracket-preserving map $A_{\rm inf}\to A_K$ in \cite[Lemma 2.7]{W}
+agrees with $\OO_{F_w}\to A_K$ on the unramified integers. Indeed
+the nonzero residue constants have unique lifts of the prescribed
+prime-to-$p$ order, and both maps agree on $\Z_p$.
+Thus $B\to A_K$ is defined and is the identity on the tilt valuation
+ring modulo $\pi_w$. Since both rings are $\pi_w$-torsion free,
+complete and separated, lifting successively gives an isomorphism.
+It preserves brackets, the evaluation and its kernel generator $\xi$,
+hence also the unique algebraic lifts in the thickening.
+At base frequency $u_0$, the shifts become $\pm p^j u_0 w_v/2$
+and $p^{-j}\rd u_0/u_0^2=\rd u/u^2$ for $u=p^j u_0$.
+The calculation first uses shifts in the value group
+and then continuity. Earlier requests restrict the kernel and can
+only raise the minimum. Thus summing isolated lower bounds is valid
+even at intersecting slots. We retain the scalar contact charge in full.
+
+For $(w,d_0)=(11/50,1/2)$ or $(1/4,2/3)$ take
+$w_v=w c\log p$ where $d/c\ge d_0$.
+Put $z_0=w/d_0$. In the low-frequency interval the order-two
+minimum divided by $c\log p$ is $\min(w/t,d_0)$ as a lower bound,
+since $w/l\le 2-d_0$. The high-frequency minimum is
+$\min(w/(2t),1-w/(2t))$. The breakpoints are $z_0\in[l,1]$
+and $w\in[q,l]$. Integrating and subtracting $w\log 2$ gives
+the following rates after multiplication by $2/R$:
+\[
+ B(w,d_0)=\frac{2}{R}\left[
+ d_0(z_0-l)-w\log z_0+w-q+
+ \frac w2\log\frac{lq}{w^2}-w\log 2\right].
+\]
+Write $Y=B(11/50,1/2)$, $Z=B(1/4,2/3)$ and $A=Y-1/6$.
+Use $Z$ for $p>3,m\ge3$ and $Y$ at all other active places.
+Inactive losses are at most $D\Delta\log p$ in this normalization.
+
+\subsection{Constants and stability}
+Here are explicit formulas for the remaining costs. Let $F_0(t)=t\log t$
+with $F_0(0)=0$ and $\Gamma=\gamma+\log(2\pi)$. In the sums below
+$I=(a,b)$, $J=(c,d)$ denote the two reciprocal intervals with
+orders $r,s$. Put
+\begin{align*}
+ C={}&\sum_I\frac{r^2}2\left[F_0(b)-F_0(a)-F_0(b-a)
+ +(b-a)\left(\tfrac12\log12-\Gamma\right)\right]\\
+ &-\sum_{b=c}\frac{rs}2[F_0(d-a)-F_0(c-a)-F_0(d-b)+F_0(c-b)]\\
+ &+\sum_{I,J}\frac{rs}4[F_0(b+d)-F_0(b+c)-F_0(a+d)+F_0(a+c)]\\
+ &+\sum_{I,J}\sum_{(p,h')\in\mathcal T}\frac{rs\log p}2
+       (\min(b,d/h')-\max(a,c/h'))_+,\\
+ \mathcal T={}&\{(2,2),(2,4),(2,8),(3,3)\},\qquad
+ K=C/R+\tfrac16\log2+0.00009 .
+\end{align*}
+The first three lines are the same-mark, different and reflected costs
+in \eqref{master}, after multiplying by two. The notation $\sum_{b=c}$
+counts only the adjacent pair in increasing order. The formulas follow
+by integrating the kernels $1/|t-t'|$ and $1/(t+t')$ as in
+\cite[Section 2.1]{S}. For the last line, the two slots at a fixed
+embedding have contact only at shifts differing by multiples of the
+residue degree $f_p$, and the cost per layer pair against the
+higher frequency is $(\log p)/e_p$ by \cite[(6.3), (6.17)]{S}.
+Only ratios $p^{jf_p}<25/3$, $j\ge1$, occur.
+The primes 2 and 3 have $e_p=2,f_p=1$, while 5 and 7 are inert
+by the nonsquareness of 3 in $\mathbb F_5$ and $\mathbb F_7$. This accounts
+for all contacts, including the small overlap at ratio 8.
+
+The rational checks in \texttt{proof/mixed.py} give
+\[
+ K<0.4066,\quad A>0.0429,\quad Z-Y>A/2,\quad
+ Y+D<25.6 A,\qquad Y<0.21.
+\]
+For stability suppose $\log P(N)\le0.3H$. The total weight is at
+least $(11/50)(0.7H-\log6)$. By the wedge bound any flag receives
+at most $(h(P)+h_0)/4$, less than half this total for $H\ge44\log2$.
+The marked lines are outside $\mathbb P^1(F)$ and their masses
+are uniform on an orbit of size at least two. This proves stability
+in (10.1) of \cite{S}. For larger $P(N)$ the unweighted bound below
+follows directly from $0.3Y>A$.
+
+Let $P_5$ be $P$ with the factors 2 and 3 omitted. Define
+\[
+ L_p=\begin{cases}
+ D\Delta &m_p=0,\\
+ Y+D/2&m_p=1,\\
+ Y&m_p\ge2
+ \end{cases}\qquad (p=2,3).
+\]
+Summing the rates, accounting for $c=m_p-1$ at active primes 2 and 3,
+and using \eqref{master} gives the following.
+\begin{lemma}\label{height}
+For $N\ge2^{44}$ with $\log P(N)\le0.3H$,
+\begin{align}
+ A\log N+(Z-Y)\sum_{\substack{p>3\\m_p\ge3}}m_p\log p
+ &\le K+L_2\log2+L_3\log3 \notag\\
+ &\quad +Y\log P_5(N)+\tfrac D2\log P_5(N^2-1).\label{weighted}
+\end{align}
+For every $N\ge2$,
+\begin{equation}\label{unif}
+ A\log N<51 A\log2+Y\log P(N)+\tfrac D2\log P(N^2-1).
+\end{equation}
+\end{lemma}
+\begin{proof}
+For the second assertion, one may charge $D\log 2$ at 2 and
+$(D/2)\log3$ at 3 in addition to the two simple-factor terms.
+Indeed $r_3=1$ already contributes $(D/2)\log3$ to the last term,
+and $Y<D/2$. We have $K+D\log2+(D/2)\log3<51A\log2$.
+For $N<2^{44}$ the bound is immediate, and the large-$P(N)$
+case follows as above.
+\end{proof}
+
+\section{Classification and finite verification}\label{finite}
+Suppose $P_5(N^3-N)=1$. Since $\gcd(N,N^2-1)=1$, both simple-factor
+terms in \eqref{weighted} vanish and $P(N)\mid6$.
+For $N\ge2^{44}$ use the upper bounds below for the left side
+of \eqref{weighted} divided by $A\log2$.
+\[
+\begin{array}{c|rrr}
+ & m_3=0&m_3=1&m_3\ge2\\ \hline
+m_2=0&67.1&58.5&42.1\\
+m_2=1&61.7&53&36.7\\
+m_2\ge2&51.3&42.7&26.4
+\end{array}
+\]
+These follow from $\Delta\le1$ and the definitions of $L_p$.
+A cell below 44 excludes only the range where the estimate applies.
+
+\paragraph{Centres divisible by 2 or 3.}
+Write $N=c b^3 x^2$ uniquely with $c=P(N)\mid6$,
+$b$ squarefree, $\gcd(c,bx)=1$. At primes outside $c$ the odd
+exponents select $b$, with no coprimality condition between $b,x$.
+For $c=1,2,3,6$ it suffices to take $N\le 2^B$ for $B=52,62,59,53$,
+respectively, by the table. These ranges include all smaller centres.
+The program \texttt{small.cpp} iterates $b\le\lfloor(2^B/c)^{1/3}\rfloor$
+and $1\le x\le\lfloor\sqrt{2^B/(cb^3)}\rfloor$, excluding $N=1$.
+It sieves both neighbours by primes $5\le p\le43$, then tests $N+1$
+and finally $N-1$. The tests remove 2 and 3 freely.
+\begin{center}\small
+\begin{tabular}{rrrrrr}
+\toprule
+$c$&Generated&$\gcd(N,6)>1$&After sieve&After $N+1$&Surviving $N$\\
+\midrule
+1&145598901&115502598&23379248&13&none\\
+2&1218560924&1218560924&342580316&10&2\\
+3&532268245&532268245&135972865&14&3\\
+6&17373368&17373368&2914877&0&none\\
+\bottomrule
+\end{tabular}
+\end{center}
+For an odd prime $p$ and $0\le v<2^{64}$, the least unsigned residue
+of $vp^{-1}\bmod 2^{64}$ is at most $\lfloor(2^{64}-1)/p\rfloor$
+exactly when $p\mid v$, and then is $v/p$. This proves the inverse
+test including its use twice. Newton iteration $i\mapsto i(2-pi)$
+squares the error, giving an inverse from 1 in six steps.
+In the full test remove all prime powers in increasing order, rejecting
+multiplicity one. Stop when the next fifth power exceeds the cofactor.
+It has at most four prime factors with multiplicity and is powerful
+exactly when it is a square or a cube, including 1. The prime table
+extends past the fifth root of the maximum input. All roots seeded by
+floating point are corrected in both directions by integer comparisons.
+
+\paragraph{Centres coprime to 6, nonsquare.}
+Now $N=b^3 x^2$, $b\ge5$, $\gcd(bx,6)=1$.
+The extra term in \eqref{weighted} gives $N b^{3/2}<2^{67.1}$
+when $N\ge2^{44}$. For smaller $N$ use $b^3\le N$.
+Consequently $b^9 x^4<3\cdot 2^{133}$ since $2^{1.2}<3$.
+The program \texttt{odd.cpp} loops over squarefree $5\le b<2^{15}$
+and odd $x$ with these coprimalities, using the inclusive enlarged
+bound. It computes the quotient first by $b^6$ and then by $b^3$.
+The first division splits $3\cdot2^{133}$ as $2^{15}(3\cdot2^{118})$
+and uses quotient and remainder. Since $b\ge5$, all intermediate
+operations fit in 128 bits. In particular
+$N^2\le 3\cdot2^{133}/125<2^{128}$ with room for $N+1$.
+The same sieve and neighbour order, now with ordinary division, give
+9644 kernels, 246096943 centres, 87464562 sieve survivors, four passing the first neighbour, and none passing both.
+
+\paragraph{Centres coprime to 6, square.}
+Put $N=x^2$. Then $x$ is odd and $3\nmid x^2+1$. As
+$v_2(x^2+1)=1$, the integer $M=(x^2+1)/2$ must be powerful.
+Here $M<2^{84}$ by the table, with much room.
+We enumerate these $M$ by adapting the short-vector method
+of \cite[Section 16]{W} to the ramified Gaussian prime.
+The Gaussian integer $1+ix$ has exactly one factor $1+i$,
+and no odd rational prime divides both $1+ix$ and $1-ix$.
+Thus each odd prime in $M$ splits and occurs on only one side above it.
+Writing each exponent as $2j+3k$ gives
+\[
+ 1+ix=(1+i)T^2 S^3,\qquad M=\mathcal N(T)^2\mathcal N(S)^3,
+\]
+where $\mathcal N$ is the Gaussian norm. Units are absorbed into
+$S$ since cubing permutes the units. Conversely the real-part
+test $|\Re((1+i)T^2 S^3)|=1$ gives such a norm identity for some
+integer $x$ up to sign. Both vectors are primitive since a common divisor
+of their coordinates would divide the real part. Their norms are odd.
+
+At least one norm is at most $\lfloor 2^{84/5}\rfloor=114104$.
+Either vector may be negated and $T$ may be rotated by $i$.
+Thus list short $S$ in the open upper half-plane, or short $T$ in
+one quadrant. More precisely, the code takes $\Im S>0$ and
+$\Re S$ arbitrary, or $\Im T>0,\Re T\ge0$.
+For $S$ real the omitted primitive ray $S=1$ is represented by
+$S=i$ after conjugating the entire product, since
+$1-i=-i(1+i)$ and $i^3=-i$. For the free $S$ it uses both
+quadrants with first rays $1,i$. For the free $T$ it uses the first
+quadrant with first ray $1$.
+
+Fix the short vector of norm $m$. In the free variable of degree
+$r=2$ or $3$ take the norm cutoff
+$\lfloor(2^{84}/m^{5-r})^{1/r}\rfloor$.
+For a cone with adjacent basis rays $u,v$ write the real part at
+$j u+k v$ as $\sum_{i=0}^r\binom ri j^{r-i}k^i f_i$.
+The integral $f_i$ come from taking $r-i$ copies of $u$ and $i$ of $v$
+in the product. If all weak signs agree, an interior solution is
+impossible. A mixed term contributes at least two in absolute value
+and a form with only one endpoint term would be a pure power,
+whereas $\Re(Az^r)$ has $r$ distinct zero lines for $A\ne0$.
+Otherwise test $u+v$ and subdivide there unless its norm exceeds
+the cutoff. The rays have nonnegative inner product, so this norm
+is minimal in the open cone. Subdivision preserves unimodularity
+and reduces the sum of the positive coordinates of any primitive
+target until it is tested. Adjacent addition updates the multilinear
+coefficients and the Gram matrix, as in \cite[Section 16]{W}.
+The two searches return 23 and 16 hits with repetition, giving
+20 distinct $x\ge1$. Of those with $1<x$, $3\nmid x$ and
+$x^2\le2^{68}$, only $x=7$ has $P_5(x^2-1)=1$.
+The small lists and witnesses are reproduced by \texttt{combine.py}.
+
+\paragraph{Completion of the proof.}
+The three surviving centres have triples $(1,2,3),(2,3,4),(48,49,50)$,
+all satisfying the restricted condition. In a powerful block of
+length $k$, any simple prime in a term must divide another term,
+hence is at most $k-1$. For $5\le p<k$ prime, mark all positions
+in its residue class if it divides at least two distinct terms. Starting at index
+zero, a repeated class begins at $0\le j<\min(p,k-p)$.
+If absent we may mark an arbitrary such class as an overestimate.
+For $k\le5$ no such class occurs. For $k=6,7$ take any six
+successive positions. For $8\le k\le12$ take the six positions
+strictly between the two marks for 7, inserting the pair $0,7$
+if necessary. The only possible repeated class for 11 consists
+of the two endpoints when $k=12$, outside these six positions.
+In either construction only one residue class modulo 5 needs
+to be avoided in the six positions. It meets them at most once
+or precisely at the two endpoints. Hence there are three successive
+unmarked positions. The associated triple satisfies the restricted
+condition, so its centre is 2, 3 or 49.
+In the first two cases $a=1$ or 2 and the product is a factorial,
+which has a simple prime by Bertrand's postulate.
+For centre 49 the triple alone has simple prime 3. Any extension
+includes 47 or 51, with a simple prime 47 or 17 respectively,
+too large to divide any other term. This proves Theorem~\ref{main}.
+At $k=13$ the tuple $(3,5,0)$ for $(5,7,11)$ hits every triple,
+so this covering argument alone goes no further.
+
+\subsection{The first obstructions to the covering argument}
+\begin{corollary}\label{seventeen}
+There are no powerful
+products for $13\le k\le17$.
+\end{corollary}
+\begin{proof}
+For $1\le a\le48$, \texttt{checkblocks.py} finds a simple prime in every product by trial division through 71.
+For $a>48$, compute the marked sets exactly from $a\bmod M$,
+$M=2\cdot3\cdot5\cdot7\cdot11\cdot13=30030$.
+Let $s_i$ be the product of the marking primes at $i$.
+If there is a triple with all $s_i=1$, Theorem~\ref{main} applies.
+There remain respectively $156,468,648,864,876$ residues.
+
+For each such residue choose an inner index $j$ with
+$s_{j-1}=s_{j+1}=1$. To specify the computation, minimize the score
+given by adding the two entries in
+\[
+\begin{array}{c|rrrr}
+ (a+j)\bmod6&1,5&2,4&3&0\\ \hline
+ &68&62&59&53
+\end{array}\qquad
+\begin{array}{c|rrrrr}
+ s_j&5&7&11&13&35\\ \hline
+ &12&14&17&19&26
+\end{array}
+\]
+considering only the displayed values of $s_j$ and breaking ties by smaller $j$.
+The enumeration verifies that such an index always exists with
+$s_j$ in the displayed list. The score is only a choice rule.
+Put $N=a+j$, $c=P(N)=c_0d$, with $c_0\mid\gcd(N,6)$ and $d\mid s_j$.
+Since $P_5(N^2-1)=1$, the case $d=1$ has already been excluded.
+
+Use the earlier height table with the row and column determined
+by $N\bmod6$ and $c_0$. For example, if $2\mid N$ but $2\nmid c_0$
+then $m_2\ge2$. Increase the entry by
+$11.4,13.8,17,18.2,25.2$ for $d=5,7,11,13,35$, respectively,
+which exceed $(Y/A)\log_2 d$. Round up to an integer $B$,
+at least 44. Stability holds in the required range since $P(N)\le210$.
+In $N=c b^3x^2$ put $t=b/\gcd(b,6)$. By \eqref{weighted},
+\[
+ N\le\max\{2^{44},2^B/\lfloor\sqrt{t^3}\rfloor\}.
+\]
+The small-centre alternative is necessary when using the extra weight.
+There are 9742 distinct records $(c,B,N\bmod M,j,k)$, with $B\le79$.
+
+For fixed first three fields the common part of the blocks is
+$[N-L,N+R']$, where $L$ and $R'$ are the separate minima of $j$
+and $k-1-j$. Enumerate squarefree $b<2^{21}$ coprime to $c$,
+a sufficient cutoff since $b\ge2^{21}$ gives $t>2^{18}$ and
+$b^3\lfloor\sqrt{t^3}\rfloor>2^{80}$. For each $b$, enumerate
+$x$ up to the square root given by the last display, taking precisely
+the residue classes modulo $M$ coprime to $c$ and producing a listed
+residue of $N$. This works since $c\mid M$. The 35 groups $(c,B)$
+have 412167 choices of $b$ with positive cutoff and
+1,223,273,427,296 positive $x$ before the residue and coprimality
+filters, counted with group multiplicity. There are 1,621,650,894
+after these filters. Discard $N\le48$. Every prime $p\ge17$ occurring
+once in a single term of the common part occurs once in the block,
+since $k\le17$. The sieve through 997 leaves 38535 records.
+Testing primes up to 70000 by this criterion, or testing primes
+$5\le p<17$ in $N\pm1$ (which are unmarked), eliminates all
+but 143. In each of those, $N-1$ fails the fifth-root test away
+from 2 and 3. Its fifth root is below 70000. This proves the claim.
+\end{proof}
+
+\section{One rational mark for an entire interval}\label{long}
+\begin{theorem}\label{large}
+No block of $k\ge18$ consecutive positive integers has a powerful product.
+\end{theorem}
+\begin{proof}
+Suppose the contrary. Write $m=k-1$, $X=a+m$ and $H=\log X$.
+If $X\le2k$, Bertrand's postulate applied to $\lfloor X/2\rfloor$
+gives a prime in $(X/2,X]$ in the block, occurring just once.
+If $2k<X\le k^2$, then $a>k$ and the Sylvester--Schur theorem
+\cite{Syl} gives a prime divisor $p>k$. It occurs only once since
+$p^2>X$. Thus $H>2\log k$.
+
+\paragraph{Assigning prime powers.}
+For each prime $p$ dividing the product choose an index $i_p$ attaining $e_p=\max_{0\le i\le m}v_p(X-i)$. Call $p$ active if $e_p\ge2$.
+Put $c_p=e_p\log p$ and define
+\[
+ A_i=\sum_{\substack{p\ {\rm active}\\i_p=i}}c_p,\qquad
+ A_*=\sum_{i=0}^m A_i,\qquad
+ W=1+\log(m!)+\theta(m),\quad \theta(m)=\sum_{p\le m}\log p .
+\]
+Here and below $p$ runs over primes. We have
+\begin{equation}\label{loss}
+ 0\le A_i\le H,\qquad kH-A_*\le W .
+\end{equation}
+Indeed $\sum_{i=0}^m\log(X/(X-i))\le km/(2(X-m))<1$.
+After deleting the maximal power at one index for each $p$, the
+remaining product divides $m!$. For each $j\ge1$ at most
+$1+\lfloor m/p^j\rfloor$ terms are divisible by $p^j$ and one
+is removed whenever there is any. Finally, if $e_p=1$ then $p$
+must divide at least two terms since the product is powerful,
+so $p\le m$. This costs at most $\theta(m)$.
+
+\paragraph{Metric and flags.}
+Apply \cite[Theorem 2.1]{S} with $E=\Q$, one mark $[X:1]$,
+order two on $[1,1/q]$ and zero elsewhere, where
+\[
+ z=m/2,\quad r=m/4,\quad q=1/(4\sqrt m),\quad
+ \ell=1-q,\quad R=2\ell .
+\]
+Use the real determinant-one change of row coordinates
+$(u,v)\mapsto ((u-zv)/\sqrt r,\sqrt r\,v)$.
+The mark has height at most $H-\tfrac12\log r$, since
+$(X-z)^2+r^2\le X^2$. The line $[i:1]$ has height
+\[
+ h_i=\tfrac12\log\bigl(r+(i-z)^2/r\bigr).
+\]
+At active $p$ take the unimodular basis $(i_p,1),(1,0)$ and
+weight $w_p=2q c_p$. Elsewhere use the coordinate basis with
+weight zero. The mark is distinct from all positive-weight flags.
+Its mass is $R$ and each flag line has mass at most $2qH$ out
+of total flag mass $2q A_*$. Thus stability follows whenever
+\begin{equation}\label{stab}
+ kH-W\ge 2H,\qquad 2q(kH-W)\ge2.
+\end{equation}
+
+\paragraph{Comparison.}
+At an active prime write the local coordinate as
+$X-i_p=p^{e_p}v$ with $p\nmid v$. Choose brackets multiplicatively
+and expand $p=\langle p\rangle+\xi$ modulo $\xi^2$.
+Writing $\partial$ for the evaluated first coefficient relative to
+these brackets gives
+\[
+ \partial(X-i_p)=p^{e_p}\partial v+e_p p^{e_p-1}v .
+\]
+Since $v-\langle v\rangle\in\xi A_{\rm inf}$, this has valuation
+at least $(e_p-1)\log p\ge c_p/2$.
+By \cite[Lemma 2.4]{S} the isolated pivot sum at reciprocal
+frequency $t$ is at least $c_p\min(2q/t,1/2,2-2q/t)$.
+With the flag height subtracted the integrated contribution is
+therefore at least $c_p b_{i_p}$, where
+\begin{align*}
+ b_i&=\int_q^1\min(2q/t,1/2,2-2q/t)\,\rd t-2q h_i\\
+ &=2q\left(1+\log\frac{3}{16q}-h_i\right)
+ =q\left(2+\log\frac{9m^2}{4(m^2+4(2i-m)^2)}\right).
+\end{align*}
+The breakpoints are $4q/3$ and $4q$. In particular
+$1.18q<b_i\le b^*=q(2+\log(9/4))$ since the ratio is at least $9/20$.
+
+At zero weight the rational row is integral and its isolated
+pivots are nonnegative. Dropping earlier slots can only decrease
+pivot minima. We pay the full scalar contact cost from
+\cite[Section 2]{S}, including at zero weight,
+\[
+ F=2\sum_{p^j<1/q,\ j\ge1}(\log p)(p^{-j}-q).
+\]
+Indeed the product of the two orders is four and the overlap in
+reciprocal frequency has length $(p^{-j}-q)_+$. Reflection has
+negative sign for a rational mark. The remaining archimedean cost
+is $-\Gamma\ell-q\log q-\ell\log\ell$, at most
+$C=-2.415\ell+q(1+\log(1/q))$ since $\Gamma>2.415$.
+Thus under \eqref{stab}, the spectral inequality and \eqref{loss} imply
+\begin{equation}\label{block}
+ H\sum_{i=0}^m b_i-b^*W\ \le\ \sum_{i=0}^m b_i A_i\
+ \le\ R(H-\tfrac12\log r)+C+F .
+\end{equation}
+
+\paragraph{Length at least 512.}
+Write $L=\log k>6$. We have $\theta(m)\le m\log4$ by induction.
+For $m=2h+1\ge3$ the primes $h+1<p\le 2h+1$ divide
+$\binom{2h+1}{h}\le 2^{2h}$, giving the step from $h+1$.
+Even $m>2$ reduce to $m-1$, and $1,2$ are immediate.
+Thus $W\le1+k(L+1.4)$. At $H=2L$ we get
+$kH-W>0.7 kL$, which implies \eqref{stab} there and above.
+Use the middle expression of \eqref{block}. At this endpoint
+its lower bound is
+\[
+ 1.18q(kH-W)>(59/200)\cdot22\cdot0.7L>4.4L .
+\]
+Here $k/\sqrt m>22$. For $T=1/q$ we have
+$p^{-j}-q\le q\lfloor T/p^j\rfloor$, so
+$F\le2q\log(\lfloor T\rfloor!)\le2\log T$.
+Also $C<-2$ since $q\le1/80$. Consequently the right side
+at the endpoint is at most $4L+\log64-2<4.4L$.
+The lower bound has slope $1.18qk>2>R$, a contradiction for
+all $H\ge2L$.
+
+\paragraph{Intermediate lengths.}
+The script \texttt{interval.py} checks \eqref{stab} and the strict
+reverse of the outer inequality of \eqref{block} at $H=H_0$.
+The two final columns give lower bounds in millionths on the
+slope difference $\sum b_i-R$ and on the left side minus the
+right side there.
+\begin{center}
+\begin{tabular}{ccrr}
+\toprule
+$k$&$H_0$&Slope difference&Gap\\ \midrule
+18--34&$32\log2$&351016&391046\\
+35--127&$18\log2$&1189594&1789986\\
+128--511&$2\log k$&3971441&1939466\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both stability inequalities persist as $H$ increases.
+Thus $H<H_0$, excluding the third range altogether.
+
+\paragraph{Remaining starts.}
+For a prime $p$ let $t$ be the least nonnegative residue of $-a$
+modulo $p$. It witnesses a simple factor at every length in
+$[u,v]$ if
+\[
+ t<u,\qquad t+p\ge v,\qquad p^2\nmid a+t.
+\]
+For $[18,34]$ the program \texttt{middle.cpp} covers
+$1\le a\le2^{32}$. For each prime from 37 through 97, tabulate
+the failure of this test with period $p^2$, packing 64 consecutive
+failure bits into a word for each initial residue. Intersecting
+the words leaves 26,292,868 starts. Trying the remaining primes
+from 101 through 10000 leaves 104. For these, apply the test with
+$u=v=k$ for each length separately using primes up to 10000.
+All are eliminated. The same individual test eliminates all
+$1\le a\le2^{18}$ for every $35\le k\le127$. Since $a\le X$,
+this exhausts the ranges left by the height comparison.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{all}]
+Theorem~\ref{main}, Corollary~\ref{seventeen} and
+Theorem~\ref{large} cover $3\le k\le12$, $13\le k\le17$
+and $k\ge18$, respectively.
+\end{proof}
+
+\section{Reproducing the computation}
+Run \texttt{./verify.sh} in the accompanying repository. It regenerates
+the residue table, verifies its coverage by a different marking test,
+checks the residual records and recomputes all five integer searches,
+comparing their complete standard output with the supplied files.
+The programs require Python 3.9 or later and a GCC- or Clang-compatible C++17 compiler with 128-bit integers. In \texttt{block.cpp}, $b^3<2^{63}$ and the
+multiplications forming the centre and the residue lookup use
+128-bit arithmetic or reduced operands. The bound on the centre
+is at most $2^{80}$. For \texttt{middle.cpp} the largest start is
+$2^{32}$ and all prime squares are at most $10^8$. Word shifts
+discard high bits intentionally.
+
+For the Gaussian computation, endpoint norms never exceed the
+stopping norm. Multilinear coefficients are bounded by $2^{85/2}$
+by multiplicativity of the norm, and temporary sums are at most
+eight times this. Gram entries and norm cutoffs fit in signed 128-bit
+arithmetic. For all the root routines an approximate initial value
+is followed by integer inequalities in both directions. For the
+numerical constants we use
+\[
+ \log x=2\sum_{j\ge0}\frac{z^{2j+1}}{2j+1},\qquad z=\frac{x-1}{x+1}
+ \quad(x\ge1).
+\]
+After the term of degree $d$ the error is at most
+$2z^{d+2}/((d+2)(1-z^2))$. The short-block code uses $d=191$.
+The interval code first removes powers of two, so that $z\le1/3$,
+takes $d=25$, and rounds outwards in units of $10^{-12}$.
+One extra unit covers the tail. Square roots there are enclosed by
+integer square roots after rescaling. The inequality
+$\gamma>H_{256}-\log256-1/512$, with $H_n$ the harmonic sum,
+follows by the trapezoidal bound for $1/x$. The alternating series
+in Machin's formula gives $\pi>3.14159$.
+No floating point comparison is used to certify a height cutoff.
+
+\paragraph{Contributions and verification status.}
+Xiru An initiated and directed the project and supplied earlier work
+on centres with prime exponents at least three. OpenAI Codex, including
+parallel agents, developed the mathematical arguments, wrote and ran
+the computations, performed cross-checks and drafted this manuscript
+under that direction. These checks are internal. This version has no
+independent human review or complete proof-assistant verification.
+
+\begin{thebibliography}{10}
+\bibitem{V} S. Venkat, \emph{Ramanujan primes and primes of exponent one in products of consecutive integers}, \href{https://zenodo.org/records/24346871}{Zenodo 24346871}, 2026.
+\bibitem{problem} T. F. Bloom, \href{https://www.erdosproblems.com/137}{Erd\H{o}s Problem 137}, accessed 15 December 2026.
+\bibitem{ES} P. Erd\H{o}s and J. L. Selfridge, The product of consecutive integers is never a power,
+\emph{Illinois J. Math.} 19 (1975), 292--301.
+\bibitem{W} OpenAI, \emph{The Erd\H{o}s--Mollin--Walsh conjecture and gaps in powerful progressions}, preprint, 14 December 2026, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026}{revision d8a83e95}.
+\bibitem{S} OpenAI, \emph{Absolute spectral height inequalities on the projective line}, preprint, 14 December 2026, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026}{revision d8a83e95}.
+\bibitem{K} S. Kearney, \emph{Erd\H{o}s 137: Primes occurring exactly once in long products}, \href{https://github.com/steven-khimba/palomar137/tree/60110e1ac1320ac240488b3ea7ffed41cd544f03}{palomar137, revision 60110e1a}, 2026. See the source notes in that repository for contributions by FelixDou, Ciphore, nathanrblum-lab and tox5tox5.
+\bibitem{L} P. Liu, \emph{The powerful part of a product of consecutive integers}, \href{https://github.com/peilinliu66-dev/number-theory-notes/blob/4cb58e7851bf3262696d54c3daea908f8d9c63c4/JSP-000777.md}{version 1}, 13 December 2026.
+\bibitem{Syl} J. J. Sylvester, On arithmetical series, \emph{Messenger of Mathematics} 21 (1892), 1--19 and 87--120.
+\end{thebibliography}
+\end{document}
