@@ -42,4 +42,8 @@ The script recomputes and compares the outputs. It does not check the proofs in 
 
 ## Contributions and review
 
-Xiru An initiated and directed this project and supplied preliminary work on centres with prime exponents at least three. OpenAI Codex, including parallel agents, developed the mathematical arguments, implemented and ran the searches, cross-checked the results and drafted the paper under that direction. These were internal checks. This preprint has no independent human review or complete Lean verification. No determination of priority or award eligibility is implied.
+Xiru An initiated and directed this project and supplied preliminary work on centres with prime exponents at least three. OpenAI Codex, including parallel agents, developed the mathematical arguments, implemented and ran the searches, cross-checked the results and drafted the paper under that direction.
+
+The [Lean formalization](Lean/README.md) gives the [negative answer and the prime witness](Lean/src/UpFinalSolution.lean#L14-L26) for every length at least three and every positive starting point. See the [reproduction instructions](Lean/README.md) and [formalization credits](Lean/README.md#formalization-and-attribution). The [original preprint and its computational evidence](https://github.com/dawncx0825/jsp-000141-erdos-137/tree/fa8a96390240e6954f7cbcb3d6704800e3310b6e) were submitted for mathematical review in [awards PR #5836](https://github.com/TheJustinSunPrize/awards/pull/5836).
+
+The checks reported here are internal. No independent human review, priority determination or award eligibility is claimed.
