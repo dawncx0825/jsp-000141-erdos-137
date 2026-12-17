@@ -4,6 +4,10 @@
 
 [Read the paper](Erdos-137.pdf) · [LaTeX source](Erdos-137.tex) · [Erdős Problem 137](https://www.erdosproblems.com/137)
 
+[Read the mathematical companion to the Lean proof](Lean/Erdos-137-Lean.pdf) · [Source](Lean/Erdos-137-Lean.tex) · [Index of formal results](Lean/Correspondence.md)
+
+The companion of 17 December 2026 proves the same theorem following the Lean development. It describes the certificate checks and explains the different proof at lengths 13 through 17. The green reference numbers in the PDF link to the relevant declarations in the pinned proof.
+
 Theorem 1 gives a negative answer to the existence question. For every positive integer a and every k ≥ 3, some prime divides a(a+1)⋯(a+k−1) exactly once. The length restriction matters since 8 × 9 is powerful.
 
 ## Proof and dependencies

@@ -1,0 +1,3154 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,geometry,microtype,enumitem,array,longtable,xcolor,fancyhdr}
+\geometry{left=26mm,right=26mm,top=26mm,bottom=27mm,headheight=15pt}
+\definecolor{ink}{HTML}{183D51}
+\definecolor{sea}{HTML}{006558}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={A prime of multiplicity one in every product of three or more consecutive positive integers},pdfauthor={Xiru An},pdfsubject={A mathematical companion to the Lean proof of Erdos problem 137}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{ink}Xiru An}
+\fancyhead[R]{\small\color{ink}Erd\H{o}s problem 137\enspace/\enspace A companion to the Lean proof}
+\fancyfoot[C]{\small\thepage}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Gal}{\operatorname{Gal}}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\rd}{\mathrm d}
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\pin}{440bfff66c97b0fa8dfd8b6299a359ba4e201a54}
+\newcommand{\repo}{https://github.com/dawncx0825/jsp-000141-erdos-137}
+\newcommand{\leanlink}[2]{\href{\repo/blob/\pin/Lean/src/#1.lean\#L#2}}
+\newcommand{\lsrc}[3]{\leanlink{#1}{#2}{\textsf{\footnotesize [L#3]}}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{sea} NUMBER THEORY\quad / \quad ERD\H{O}S PROBLEM 137}\par
+\vspace{9pt}
+{\raggedright\LARGE\bfseries\color{ink}A prime of multiplicity one in every product of three or more consecutive positive integers\par}
+\vspace{6pt}
+\noindent{\large A mathematical companion to the Lean proof\par}
+\vspace{12pt}
+\noindent Xiru An\hfill 17 December 2026\par
+\vspace{4pt}\hrule
+
+
+\begin{abstract}
+We give a proof of the negative answer to the existence question in
+Erd\H{o}s problem 137, following the formalization at
+\href{\repo/commit/\pin}{\texttt{440bfff66c97}}. For blocks of at most twelve
+terms a local covering argument reduces the problem to a classification of
+three consecutive terms. We prove the required height estimate and describe
+the finite certificates that complete the classification. From length
+thirteen onward the argument uses whole-block comparisons. At length
+thirteen the intermediate range is certified on a grid of square and
+cube parameters. We give the mathematical reductions and link their
+proofs to the Lean declarations used in the calculation.
+\end{abstract}
+\section{The question and the proof}
+For positive integers $a,k$ write $B(a,k)=\prod_{i=0}^{k-1}(a+i)$.
+Call a positive integer powerful if the square of each of its prime
+divisors divides it. A prime $p$ is simple in $m$ if $p\mid m$ and
+$p^2\nmid m$. The multiplicity in the entire product matters.
+For instance, $48\cdot49\cdot50$ contains two even factors,
+but its only simple prime is $3$.
+\begin{theorem}\label{main}
+For every $a\ge 1$ and every $k\ge 3$ there is a prime $p$ simple in $B(a,k)$.
+\end{theorem}
+The length restriction is sharp since $8\cdot9=2^3 3^2$ is powerful.
+The theorem answers the first question of \cite{EP}. For earlier work
+on sufficiently long blocks see \cite{K}. The previous manuscript
+\cite{earlier} treats the same theorem using ideas from \cite{S,W}.
+The present proof replaces its common search at lengths $13$ through $17$.
+Neither the numerical output of that search nor an assumption that it
+was exhaustive is used here.
+
+\paragraph{How to read the proof.}
+Green references beginning with L link to the pinned Lean source. Appendix~\ref{app:index}
+identifies the declarations. Sections~\ref{sec:short} and~\ref{sec:long}
+give the two arithmetic arguments. The former needs a height estimate.
+Section~\ref{sec:height} derives it from a statement about simultaneous
+tests on matrix rows. Section~\ref{sec:trial} proves that
+statement, keeping track of which parameters must be fixed before
+the tests are chosen. Section~\ref{sec:end} closes the proof and checks
+the formulation of the question.
+
+
+\section{The short intervals and the restricted triple}\label{sec:short}
+
+For a positive integer $m$ define the predicate
+\[
+   W(m)\quad\Longleftrightarrow\quad
+   \forall p\text{ prime},\quad p\ge5,\ p\mid m\ \Longrightarrow\ p^2\mid m .
+\]
+We call $m$ \emph{weak} if $W(m)$ holds.  A triple starting at $b\ge1$ is \emph{restricted} if $W(b)$, $W(b+1)$
+and $W(b+2)$ all hold.  The restriction is precisely that the product of
+the triple have no simple prime greater than three, since a prime at
+least five can divide at most one of its terms.
+See \lsrc{Erdos137/Weak}{6}{1} and \lsrc{Erdos137/Short}{8}{2}.
+
+\subsection{The input at a centre}
+
+Write $N=b+1$ and put $i=\min(2,v_2(N))$, $j=\min(2,v_3(N))$.
+For this section define the integer $B_{ij}$ by
+\begin{equation}\label{sh:cap}
+\begin{array}{c|rrr}
+  i\backslash j &0&1&2\\ \hline
+ 0&671&585&421\\
+ 1&617&530&367\\
+ 2&513&427&264
+\end{array}
+\end{equation}
+The analytic assertion used here is the following bound at every
+restricted triple with $N\ge2^{44}$,
+\begin{equation}\label{sh:height}
+ 10\log N+5\!\!\sum_{\substack{p\mid N,\ p\ge5\\v_p(N)\ge3}}
+ v_p(N)\log p \ \le\ B_{ij}\log 2.
+\end{equation}
+The sum is over primes.  In the formal statement the indices of
+the table can be arbitrary natural numbers because its values are
+constant past the last row and column.  The factor 10 in the first
+term allows the entire table to use integer entries.
+See \lsrc{Erdos137/HeightTable}{19}{3},
+\lsrc{Erdos137/HeightTable}{9}{4} and \lsrc{Erdos137/ClassCore}{61}{5}.
+We keep \eqref{sh:height} explicit in the following reduction to
+separate its analytic proof from the finite verification.
+
+\begin{proposition}\label{sh:classification}
+Assume \eqref{sh:height} in the range just stated.  If the triple starting
+at $b$ is restricted, then $b\in\{1,2,48\}$.  Consequently, for
+$3\le k\le12$ and $a\ge1$, the product of the $k$ consecutive integers
+starting at $a$ has a simple prime.
+\end{proposition}
+
+\subsection{From intervals to triples}
+
+First we derive the consequence from the classification.  Number the
+positions from $0$ to $k-1$.  Two distinct positions divisible in
+their entries by a common prime $p$ differ by at least $p$.
+We seek a triple in which each prime $p\ge5$ dividing any entry
+divides no other entry of the whole interval.
+For $k\le5$ the first three positions suffice.
+
+For $6\le k\le12$ choose six consecutive positions as follows.  If
+$7\mid a+u$ with $0\le u$ and $u+7<k$, take $u+1,\ldots,u+6$.
+Otherwise there is at most one multiple of seven in the interval.
+Use the six positions beginning at 1 for $k\ge8$, and at 0 for
+$k=6,7$.  Thus any multiple of seven among the six is unique in
+the whole block.  Moreover the six avoid both endpoints when $k\ge8$,
+so a prime at least 11 dividing an entry among the six cannot recur
+anywhere in the interval.  For $k<8$ this last assertion holds by
+length alone.  If there is a multiple of five among the first three
+of the six, start a triple immediately after it.  Otherwise use those
+first three.  The chosen triple avoids five and has the required
+property.  This proves \lsrc{Erdos137/Cover}{54}{6}.
+
+Suppose the product is powerful.  A prime $p\ge5$ occurring to the first
+power in any of the three entries would occur to the first power in
+the product.  Thus the triple is restricted
+(\lsrc{Erdos137/Short}{14}{7}).  If its start is 1 or 2,
+then $X=a+k-1\le 2k$.  For $m=\lfloor X/2\rfloor\ge1$ choose
+$m<p\le 2m$ prime by Bertrand's postulate, taking $p=2$ when $m=1$.
+Thus $X/2<p\le X$.  It belongs to the block since
+$a=X-k+1\le\lfloor X/2\rfloor+1$, and is its only multiple there
+(\lsrc{Erdos137/Near}{12}{8}).
+If the triple starts at 48 and has a predecessor in the block,
+that predecessor is 47.  If it has no predecessor but has a successor,
+the successor is $51=3\cdot17$.  In either case the indicated prime
+47 or 17 exceeds the length and is simple.  The triple $(48,49,50)$
+alone has the simple prime 3.
+This gives the contradiction in
+\lsrc{Erdos137/Short}{28}{9} and
+\lsrc{Erdos137/Short}{42}{10}.
+
+\subsection{The shape and size of a possible centre}
+
+For a weak $N$ let $D$ be the product of the primes of exponent one.
+Then
+\[
+ D=2^{[i=1]}3^{[j=1]},\qquad
+ N=D(et)^3x^2,\qquad e\mid6,\quad (t,6)=1,\quad t,x\ge1 ,
+\]
+where brackets denote indicators.  Indeed after taking out $D$, put
+each prime of odd exponent at least three once into the base of the
+cube.  All residual exponents are even.  The resulting cube base is
+squarefree, so taking $e$ to be its gcd with 6 leaves $t$ coprime
+to 6.  No coprimality of $t$ with $x$ is needed.
+This is the construction in \lsrc{Erdos137/WeakCore}{9}{11}
+and \lsrc{Erdos137/WeakCore}{73}{12}.
+The saturated valuations impose
+\begin{equation}\label{sh:mask}
+ i=2\ \Longleftrightarrow\ 2\mid ex,\qquad
+ j=2\ \Longleftrightarrow\ 3\mid ex .
+\end{equation}
+For either prime, divisibility of $ex$ puts at least a square in
+$N$.  Conversely, in its absence only $D$ can supply the prime, at
+most once (\lsrc{Erdos137/ClassCore}{50}{13}).
+
+Now let $N$ again be the centre of a restricted triple. Whenever $t^3\mid N$ and $(t,6)=1$, every prime of $t$ contributes
+at least its full weight in $\log(t^3)$ to the sum in
+\eqref{sh:height}.  Exponentiating gives
+\[
+  N\ge 2^{44}\quad\Longrightarrow\quad
+  (N^2t^3)^5\le 2^{B_{ij}} .
+\]
+With $t=1$ this implies $N\le2^{68}$, a bound also valid for smaller
+centres.  If $t\ge2^{15}$ then $N\ge t^3\ge2^{45}$ and
+$(N^2t^3)^5\ge t^{45}\ge2^{675}$, contradicting $B_{ij}\le671$.
+Hence for the finite computation it is safe to use
+\begin{equation}\label{sh:budget}
+  1\le t<32768,\qquad
+  N\le2^{44}\quad\text{or}\quad (N^2t^3)^5\le 2^{B_{ij}}.
+\end{equation}
+Keeping the first alternative avoids applying the height inequality
+below its threshold.  See \lsrc{Erdos137/HeightTable}{62}{14},
+\lsrc{Erdos137/HeightTable}{79}{15} and
+\lsrc{Erdos137/HeightCore}{7}{16}.
+
+Write $A=D(et)^3$.  The two tasks left by
+\lsrc{Erdos137/ClassCore}{66}{17} are to treat $A=1$ by a
+certificate for square centres and, for $A\ne1$, to establish
+\begin{equation}\label{sh:row}
+ N=Ax^2\ge2,\quad W(N-1),\quad W(N+1)
+ \quad\Longrightarrow\quad N\in\{2,3\}
+\end{equation}
+under the parameter restrictions above.  The second computation
+allows extra representations, including $t$ with a square divisor.
+
+\subsection{Elementary rejection certificates}
+
+Two short checks suffice to refute $W(m)$ for the entries selected
+below.  The first supplies a prime $p\ge5$ and checks
+$m\bmod p=0$ and $m\bmod p^2\ne0$.  The primality test admits
+explicitly checked small constants and two tests using factorials.
+A number $2\le p\le2000$ coprime to $44!$ is prime, as is a number
+$2\le p<513^2$ coprime to $512!$.  A composite would have a
+factor between 2 and its square root.  See
+\lsrc{Erdos137/WindowCheck}{9}{18},
+\lsrc{Erdos137/PrimeCover}{9}{19} and
+\lsrc{Erdos137/SquareGrid}{9}{20}.
+
+The second check supplies integers $u,B,r,s$ satisfying
+\begin{align*}
+ &B\ge4,\qquad u\mid m,\qquad (u,m/u)=(u,B!)=1,\qquad u<B^5,\\
+ &r^2<u<(r+1)^2,\qquad s^3<u<(s+1)^3.
+\end{align*}
+If $W(m)$ holds, every prime of $u$ exceeds $B$ and occurs with
+exponent at least two in $u$, by coprimality with $m/u$.  Write
+$u=f^2g^3$ by the even and odd exponent rule.  If both bases exceed
+one they are nontrivial divisors of $u$, hence both exceed $B$.
+This contradicts $u<B^5$.  Either remaining possibility makes $u$
+a square or cube, contrary to the strict inequalities.
+See \lsrc{Erdos137/Rough}{8}{21} and
+\lsrc{Erdos137/SquareGrid}{21}{22}.
+
+The verifier packs successive witnesses into a natural number $z$.
+It reads fields from the low end and shifts past the consumed bits.
+An unsuccessful check returns zero.  Each step preserves zero,
+including any step that skips an index.  Thus a nonzero final value
+proves that every required check succeeded.  More precisely, for
+the iteration $z_{i+1}=f(i,z_i)$ with $f(i,0)=0$, induction on the
+number of steps gives $z_i\ne0$ for every intermediate state if
+the last state is nonzero.  This also applies when a step is an entire
+inner loop.  See \lsrc{Erdos137/AnchorGrid}{19}{23}.
+The integer encoding can be chosen by any search procedure, since
+only the checked implications about its decoded fields are used.
+
+\subsection{A certificate for square centres}
+
+Suppose $N=x^2$, so $1<x\le2^{34}$.  Since
+$W((x-1)(x+1))$ holds and the factors have gcd dividing two, each
+of $x-1,x+1$ is weak.  Also $W(x^2+1)$ holds by the triple condition.
+This is \lsrc{Erdos137/Weak}{55}{24}.
+Parametrize the first of the three weak numbers using
+\lsrc{Erdos137/Weak}{10}{25} to obtain
+\begin{equation}\label{sh:squares}
+  x=1+d f^2g^3,\qquad d\in\{1,2,3,6\},\quad
+  1\le f<131073,\quad 1\le g<2581.
+\end{equation}
+The bounds follow from $f^2,g^3\le x-1<2^{34}$.
+For each $d$ the computation verifies the implication
+\[
+  x\le 2^{34},\quad W(x+1),\quad W(x^2+1)\quad\Longrightarrow\quad x=7
+\]
+over the full rectangle in \eqref{sh:squares}.  This step is useful
+because the rectangle can be pruned by a bound on $x$ before any
+primality test.
+
+Specifically, for $[l,h)\times[s,t)$ one discards the entire
+rectangle if $d l^2s^3\ge2^{34}$.  For the remaining rectangles,
+iterate over $g$ and then $f$ in increasing order.  Skip $x>2^{34}$
+and $x=7$.  For every other point read a two-bit selector with the
+meanings listed below in order from 0 to 3.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Target & Test & Bit widths after the selector\\
+\midrule
+$x+1$ & Simple prime & 9\\
+$x^2+1$ & Simple prime & 18\\
+$x+1$ & Rough divisor, $B=112$ & $34,17,12$\\
+$x^2+1$ & Rough divisor, $B=16384$ & $69,35,24$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The three widths in a divisor test are for $u,r,s$ in that order,
+where the last parameter here is the cube-root witness.  Every
+successful check rules out simultaneous weakness of the two targets.
+Splitting at an integer boundary in either coordinate gives two
+half-open rectangles whose conclusions imply the conclusion on their
+union.  This explains the induction in
+\lsrc{Erdos137/SquareGrid}{74}{26},
+\lsrc{Erdos137/SquareGrid}{84}{27},
+\lsrc{Erdos137/SquareGrid}{91}{28} and
+\lsrc{Erdos137/SquareGrid}{98}{29}.
+
+The four rectangles consist of 2,112 checked and 596 discarded
+subrectangles in total.  As a count of the points within the size
+bound, the respective sums
+\[
+ \sum_{g=1}^{2580}
+ \left\lfloor\sqrt{\frac{2^{34}-1}{dg^3}}\right\rfloor
+ \quad(d=1,2,3,6)
+\]
+are $336098$, $237114$, $193314$ and $136314$.  Of these points,
+exactly one gives $x=7$, namely $(d,f,g)=(6,1,1)$.  Thus 902,839
+witnesses are read.  The full rectangles give $x=7$, hence $N=49$
+and $b=48$ by
+\lsrc{Erdos137/SquareGrid}{105}{30} and
+\lsrc{Erdos137/SquareTable}{8128}{31}.
+
+\subsection{Covering all other coefficients}
+
+For $A\ne1$ it is convenient to separate the factor coprime to 6 by
+putting
+\[
+  U(u)=3u+\begin{cases}1&u\text{ even},\\2&u\text{ odd},\end{cases}
+  \qquad c=D e^3,\qquad A=cU(u)^3 .
+\]
+The function $U$ is increasing and for every $t$ as in
+\eqref{sh:budget} with $(t,6)=1$ one has $U(\lfloor t/3\rfloor)=t$
+and $\lfloor t/3\rfloor<10923$.  The two possible residues of $t$
+modulo six prove the identity
+(\lsrc{Erdos137/ClassPlan}{12}{32}).
+
+For each $(i,j,e)$ use an integer $M$ whose bit of index $r$, counting
+from zero, permits $x\equiv r\bmod 6$ if that bit is set.  The rows
+in Table~\ref{sh:plans} cover every combination allowed by
+\eqref{sh:mask}.  For example $i=j=0$ forces $e=1$ and $x$ coprime
+to six, giving $M=2^1+2^5=34$.  In general testing the two equivalences
+for each divisor of 6 and each residue gives the table, as checked
+in \lsrc{Erdos137/ClassPlans}{6127}{33}.
+
+\begin{table}[htbp]
+\centering
+\caption{The sixteen lists of ranges for $A\ne1$. The last column counts
+the ranges using the split on the upper neighbour.}
+\label{sh:plans}
+\begin{tabular}{rrrrrr}
+\toprule
+$i$&$j$&$e$&$M$&Ranges&Split\\
+\midrule
+0&0&1&34&1099&32\\
+0&1&1&34&372&13\\
+0&2&1&8&448&5\\
+0&2&3&42&231&5\\
+1&0&1&34&557&18\\
+1&1&1&34&314&7\\
+1&2&1&8&384&5\\
+1&2&3&42&200&3\\
+2&0&1&20&448&9\\
+2&0&2&54&294&8\\
+2&1&1&20&361&7\\
+2&1&2&54&233&5\\
+2&2&1&1&448&5\\
+2&2&3&21&231&5\\
+2&2&2&9&294&5\\
+2&2&6&63&152&3\\
+\midrule
+\multicolumn{4}{r}{Total}&6066&135\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each list consists of records $(l,h,R,P)$, representing
+$l\le u<h$ and $1\le x\le R$.  The first left endpoint is 0,
+each new left endpoint is the previous right endpoint and the last
+right endpoint reaches at least 10923.  To check the inclusive upper
+bound on $x$, put $t_0=U(l)$ and $N_0=c t_0^3(R+1)^2$ and check
+\[
+  N_0>2^{44},\qquad (N_0^2t_0^3)^5>2^{B_{ij}}.
+\]
+Then $x>R$ is impossible by monotonicity and \eqref{sh:budget}.
+There is one permitted exception to this range test, namely
+$(l,h,c)=(0,1,1)$, where $A=1$ throughout and the separate square
+argument applies.  These checks establish that no admissible parameter
+is lost.  See \lsrc{Erdos137/ClassPlan}{57}{34},
+\lsrc{Erdos137/ClassPlan}{88}{35} and
+\lsrc{Erdos137/ClassPlans}{6123}{36}.
+
+\paragraph{Direct rows.}
+For a record with $P=0$, enumerate its rectangle with $u$ outermost
+and $x$ innermost.  Skip residues excluded by $M$.  At each remaining
+point apply the following test for \eqref{sh:row}.  If $N\le3$, no
+witness is needed.  Otherwise the low bit selects $m=N-1$ for zero or
+$m=N+1$ for one.  Read the next two bits as an integer $q$.
+For $q=0,1$ a prime witness uses 6 or 14 bits respectively.  For
+$q=2$ a divisor witness uses $B=256$ and widths $(40,20,14)$.
+For $q=3$ the next bit selects either $B=1024$ and $(50,25,17)$ or
+$B=16384$ and $(70,35,24)$, in that order.  A successful test with
+$N>3$ contradicts $W(m)$, proving \eqref{sh:row}.
+This direct iteration checks 5,981,552 permitted positions across
+19,759 rectangular pieces.  In particular the count of positions is
+recovered by summing
+\[
+ (h-l)\sum_{\substack{0\le r<6\\\text{bit }r\text{ of }M\text{ set}}}
+ \left\lfloor\frac{R+((-r)\bmod 6)}6\right\rfloor
+\]
+over these records.  The checker and the proof by consecutive
+rectangular unions are given in
+\lsrc{Erdos137/ClassWitness}{53}{37} and
+\lsrc{Erdos137/ClassDirect}{16}{38}.
+
+\paragraph{Split rows.}
+For the 135 records with $P>0$ one checks
+\[
+  h=l+1,\qquad A R^2+1<(P+1)^3,\qquad A=c U(l)^3 .
+\]
+Here one can use $W(N+1)$ to avoid a long direct run.  Either
+\begin{equation}\label{sh:split}
+ d y^2=Ax^2+1\quad (d\mid6,\ y\ge1),
+ \qquad\text{or}\qquad
+ p^3\mid Ax^2+1\quad (5\le p\le P,\ p\text{ prime}).
+\end{equation}
+Indeed, if no prime at least five divides $N+1$ to exponent at least
+three, then weakness forces every such prime that occurs to have
+exponent two.  Extracting the primes of odd exponent therefore gives
+a divisor $d$ of 6.  In the alternative case the upper bound on $p$
+follows from the strict cube bound above.  This proves the split in
+\lsrc{Erdos137/ClassSplit}{7}{39} and
+\lsrc{Erdos137/ClassSplitTile}{25}{40}.
+
+\subsection{The four Pell equations in each split row}
+
+Fix $A,R,M$ and a divisor $d$ of 6.  A finite list of candidates for
+$x$ is to contain the first coordinate of every solution of
+\[
+ F(x,y)=dy^2-Ax^2=1,\qquad 1\le x\le R,\quad y\ge1 .
+\]
+This assertion is checked before imposing the residue condition on
+$x$.  If $Ad=h_0^2$, a solution would give
+\[
+ (dy-h_0x)(dy+h_0x)=d.
+\]
+The first factor would be a positive integer and the second strictly
+greater than $d$, which is impossible
+(\lsrc{Erdos137/ClassPell}{134}{41}).
+
+For the other certificates, start with $u=(1,0)$ and $v=(0,1)$.
+The assertion at a pair of rays concerns all positive integer
+combinations $\alpha u+\beta v$ of first coordinate at most $R$.
+A step may exchange the roles of the rays.  With the ray to be
+changed denoted by $u$, the step specifies an integer $s>0$ and
+$w=u+sv$.  It checks that $w_1\le R$, that $F(u)$ and $F(w)$ have
+the same strict sign, and that $F(v)$ has the opposite strict sign.
+If $F(w)=1$ it checks membership of $w_1$ in the candidate list.
+The next pair is $w,v$ with the positions restored if necessary.
+The last pair must satisfy $u_1+v_1>R$.
+
+\begin{lemma}
+A list passing these checks contains the first coordinate of every
+solution in the prescribed range.
+\end{lemma}
+\begin{proof}
+The assertion at the last pair is vacuous.  For a preceding step,
+write $z=\alpha u+\beta v$ with $\alpha,\beta\ge1$.
+If $\beta>s\alpha$ then $z=\alpha w+(\beta-s\alpha)v$ belongs to
+the next pair.  If $\beta=s\alpha$ then $F(z)=\alpha^2 F(w)$, so
+$F(z)=1$ forces $\alpha=1$ and the explicit membership test covers
+the point.  If $\beta<s\alpha$, expand the quadratic form to obtain
+\begin{align*}
+ sF(z)={}&\alpha(s\alpha-\beta)F(u)+\alpha\beta F(w)\\
+         &{}-s\beta(s\alpha-\beta)F(v).
+\end{align*}
+When $F(u)<0$ the right side is negative.  When $F(u)>0$ its first
+two terms together are at least $s\alpha^2$ by integrality, and
+the last term is strictly positive.  Thus $F(z)=1$ is impossible
+in either case.  Backward induction proves the assertion at the
+initial pair, which covers every positive $(x,y)$.
+\end{proof}
+The identity and the coverage proof are
+\lsrc{Erdos137/ClassPell}{44}{42} and
+\lsrc{Erdos137/ClassPell}{121}{43}.
+
+The 540 equation records include 18 square-product exclusions.
+The remaining records use 6,743 ray steps in total.  The candidate
+lists contain 134 entries counted with multiplicity.  Keeping the
+residues permitted by $M$ leaves 46 entries.  Two give $N=2$ or $3$.
+For the others, 34 pass the prime rejection on $N-1$ and ten further
+entries pass the divisor rejection on $N-1$ with $B=2048$.
+Thus the lower neighbour alone suffices at this point.
+The check for the presence of all four records matches $A,d,R,M$
+for each equation.  This prevents using an equation checked over too
+short an interval or with a different residue mask.  See
+\lsrc{Erdos137/ClassPellRows}{668}{44},
+\lsrc{Erdos137/ClassPellRows}{698}{45},
+\lsrc{Erdos137/ClassPellEnd}{35}{46} and
+\lsrc{Erdos137/ClassSplitPlans}{18}{47}.
+
+\subsection{Covering the prime cubes}
+
+For the second alternative of \eqref{sh:split}, consider a prime
+$p\ge5$.  A root of $Ax^2+1\equiv0\pmod{p^3}$ forces $p\nmid Ax$.
+Since $(-A)x^2\equiv1\pmod p$, Fermat's theorem gives
+\begin{equation}\label{sh:euler}
+ (-A)^{(p-1)/2}\equiv1\pmod p.
+\end{equation}
+One may therefore certify exclusion by $p\mid A$ or by failure of
+\eqref{sh:euler}.  The modular power uses repeated squaring with
+one recursion step per exponent bit
+(\lsrc{Erdos137/ClassRange}{85}{48},
+\lsrc{Erdos137/ClassSplit}{93}{49}).
+Otherwise a positive root $r<p^3$ is checked directly.  For any
+other root $x$ we have
+\[
+ p^3\mid A(x-r)(x+r).
+\]
+The prime $p$ cannot divide both $x-r$ and $x+r$ since it does
+not divide $2x$.  As $p\nmid A$, a single factor must contain the
+entire cube.  Consequently $x\bmod p^3$ is either $r$ or $p^3-r$
+(\lsrc{Erdos137/ClassSplit}{118}{50}).
+
+For each of these two residues $r'$ iterate over
+\[
+ x=r'+p^3j,\qquad 0\le j<\lfloor R/p^3\rfloor+1 .
+\]
+One may skip a progression if $r'>R$.  Within a progression skip
+$x>R$ and residues forbidden by $M$.  Every remaining term is tested
+by the same two-neighbour procedure as in a direct row.  Indeed,
+$j=\lfloor x/p^3\rfloor$ for any required $x$, so the common upper
+endpoint for the two progressions suffices.  The formal verification
+allows each progression to be partitioned into adjacent pieces
+(\lsrc{Erdos137/ClassCube}{38}{51} and
+\lsrc{Erdos137/ClassCube}{75}{52}).
+
+To include all necessary primes, check every $p=U(u)$ for
+$1\le u<\lfloor P/3\rfloor+1$.  This may include an extra integer
+greater than $P$.  At an index one can supply a proper factor of
+$p$, checked by division, since the conclusion at that index is
+conditional on primality.  Otherwise supply either the exclusion
+above or a checked root with its two progressions.  In a packed batch,
+an initial zero bit requests an 11-bit factor, and an initial one
+bit is followed by a bit selecting exclusion or a 64-bit root.
+For a supplied positive root, read the progression for $r$ first and
+then that for $p^3-r$.  In long progressions the same proof can be
+given at a single index using separate pieces.  See
+\lsrc{Erdos137/ClassCubeBatch}{25}{53},
+\lsrc{Erdos137/ClassCubeBatch}{47}{54} and
+\lsrc{Erdos137/ClassCubeBatch}{54}{55}.
+
+For example, in the first split record of row $(0,0,1)$,
+$t=5$, $A=125$, $R=336413832$, $M=34$ and $P=2418536$.
+The prime 5 divides $A$.  For 7 the certificate uses
+$125\cdot15^2+1=82\cdot343$.  Thus the two residues are 15 and
+328 modulo 343, each with indices in $[0,980799)$.
+This instance appears in \lsrc{Erdos137/Cube001Row001}{92}{56}.
+
+The index count over the split records is
+$\sum\lfloor P/3\rfloor=14{,}131{,}828$.  The packed batches
+account for $10{,}670{,}586$ factor checks, $1{,}733{,}937$
+exclusions and $1{,}727{,}117$ positive root records.
+The remaining 188 indices use separately supplied roots.
+Across both formats the number of permitted progression positions
+tested is $4{,}250{,}875$, counting each visit.  These totals describe
+the size of the computations.  The proof of exhaustiveness uses
+the checked endpoints of each piece and the implication at each
+index.
+
+\subsection{Assembly of the classification}
+
+The Pell and prime-cube checks together prove \eqref{sh:row} on
+every split record.  The direct checks supply the same conclusion
+on all records with $P=0$.  For each list in Table~\ref{sh:plans}
+the two proofs combine by \lsrc{Erdos137/PlanJoin}{8}{57}.
+Then \lsrc{Erdos137/FiniteDone}{9}{58} and
+\lsrc{Erdos137/ClassPlans}{6133}{59} yield \eqref{sh:row}
+for every admissible $A\ne1$.  In this case a restricted triple
+therefore has $N=2$ or $N=3$.  For $A=1$ the square certificate
+gave $N=49$.  Subtracting one gives the three stated starts,
+completing Proposition~\ref{sh:classification} by
+\lsrc{Erdos137/FiniteDone}{37}{60}.
+
+This is the direction of classification used in the proof.
+For the final deduction, a hypothetical powerful block of
+length at least three first has length at most twelve by the result
+for $k\ge13$.  The short-interval argument then contradicts its
+existence.  In \lsrc{Application}{533}{61} the only
+remaining premise is the triple classification, and
+\lsrc{Application}{602}{62} supplies it from \eqref{sh:height}.
+
+
+\section{Blocks of length at least thirteen}\label{sec:long}
+
+Write $m=k-1$, $X=a+m$, $H=\log X$, and $B=\prod_{i=0}^m(a+i)$.
+All logarithms in this section are natural and all terminating decimals denote rationals.
+Call $p$ a witness if $p$ is prime and $p\mid B$ but $p^2\nmid B$.
+In particular, a prime $p\ge k$ dividing just one term to exponent one
+is a witness, since the difference of two positions is at most $m$.
+See \lsrc{Erdos137/Near}{7}{63}.
+
+\begin{proposition}\label{lg:target}
+Every block with $a\ge1$ and $k\ge13$ has a witness.
+\end{proposition}
+
+The proof uses two complementary bounds. At large $a$, a spectral inequality
+limits the contribution of the largest prime powers in the block. A lower
+bound from the factorial forces a contradiction. At small $a$, finite
+certificates locate a witness. The following table lists the ranges in
+the order in which \lsrc{Application}{513}{64} reduces to previously proved
+cases. The middle column gives the last start needed in the finite part.
+The square range $X\le k^2$ has a separate elementary argument.
+\[
+\begin{array}{rcc}
+\toprule
+ k & \text{start cutoff} & \text{comparison above the cutoff and }X>k^2\\
+\midrule
+13 & 2^{47} & \text{radius }5/2\\
+14 & 2^{35} & \text{variable weights}\\
+15,16 & 2^{26} & \text{variable weights}\\
+17\text{--}34 & 2^{18} & \text{variable weights}\\
+35\text{--}127 & 2^{18} & \text{uniform weights, finite table}\\
+128\text{ and above} & 2^{18} & \text{uniform weights, analytic bound}\\
+\bottomrule
+\end{array}
+\]
+
+\subsection{The initial range and the square range}
+
+When $X\le 2k$, Bertrand's postulate with $\lfloor X/2\rfloor$ supplies
+a prime in $(X/2,X]$. It lies in our block and has no second multiple
+there. This is \lsrc{Erdos137/Near}{12}{8}.
+
+Here is the finite argument for $a\le2^{18}$.
+For starts in $[c,b]$ and lengths in $[u,v]$, a record $(w,p)$ with
+\[
+ c\le w<c+u,\qquad p\ge v,\qquad p\parallel w
+\]
+certifies all starts from $c$ through $\min(w,b)$, provided $p$ is prime.
+Repeat with $c=w+1$ until $c>b$. The checker reads $p$ in the low
+11 bits and $w$ in the next 19 bits, checks the conditions and passes
+the remaining bits to the next step. Induction on the record count
+proves coverage. A variant uses 19 bits for each field and asserts the existence of
+such a term within the first $u$ positions. See \lsrc{Erdos137/Certificate}{44}{65}
+and \lsrc{Erdos137/WindowCheck}{31}{66}.
+The following inclusive ranges suffice after the Bertrand case.
+\[
+\begin{array}{cl}
+\toprule
+ {[u,v]}&\text{starts}\\
+\midrule
+{[13,17]}&[5,262144]\\
+{[17,34]}&[21,262144]\\
+{[17,19]}&[19,20]\\
+{[35,127]}&[93,262144]\\
+{[35,67]}&[37,92]\\
+{[68,127]}&[70,92]\\
+\bottomrule
+\end{array}
+\]
+The first row is the window certificate in \lsrc{Erdos137/SmallBox}{7688}{67}.
+For the remaining rows see \lsrc{Erdos137/Lower}{774}{68} and
+\lsrc{Erdos137/Middle}{774}{69}. Indeed $X>2k$ implies $a\ge k+2$,
+so no gap is left at the small endpoints. For $k\ge128$ in this
+case, $a\ge130$ and $a>k$. A list of primes covers
+$130\le a\le262144$ by $a\le p<a+128$, advancing to the start $p+1$
+after each prime. The checker can certify primality of an integer
+$2\le p<513^2$ from $\gcd(p,512!)=1$. Thus $p$ is itself a term and a
+witness. See \lsrc{Erdos137/PrimeCover}{35}{70} and
+\lsrc{Erdos137/AllLengths}{200}{71}.
+
+Suppose next that $a>2^{18}$ and $2k<X\le k^2$. We include the
+restricted binomial argument since the formal proof establishes the
+large-prime step itself. If all prime factors of $\binom Xk$ are at
+most $k$, they are at most $M=\min(k,\lfloor X/3\rfloor)$.
+Indeed, for $X/3<p\le k$ the first factorial quotient has valuation
+$2-1-1=0$ and $p^2>X$. More generally,
+$p^{v_p(\binom Xk)}\le X$ by counting carries. Choose integers $t,d$
+so that $p>t$ implies $p^{d+1}>X$. Using $\prod_{p\le M}p\le4^M$,
+\[
+ (X/(2k))^k\binom{2k}k\le\binom Xk\le X^t4^{Md}.
+\]
+The left inequality follows by comparing the $k$ factors $X-i$ with
+$2k-i$. Since $4^k<k\binom{2k}k$ for $k\ge4$, this gives
+\begin{equation}\label{lg:bin}
+ k\log(X/(2k))+2k\log2 < (t+1)\log X+2Md\log2.
+\end{equation}
+See \lsrc{Erdos137/Binomial}{9}{72} and \lsrc{Erdos137/Ratio}{7}{73}.
+
+If $X\le128k$, take $(t,d)=(\lfloor\sqrt X\rfloor,1)$.
+For $X\ge 2^{18}$,
+$(\sqrt X+1)\log X\le X\log2/27$, by setting
+$y=\sqrt X\ge512$. Use $\log y\le9\log2+y/512-1$,
+so $\log X\le13y/512$ and $y+1\le513y/512$. On $2\le x=X/k\le128$ one has
+\[
+ x/27+2\min(1,x/3)\le \log_2(x/2)+2.
+\]
+To see this, split at $5/2,4,16,64$ and use the respective lower
+bounds $0,1/4,1,3,5$ on $\log_2(x/2)$ in the five intervals.
+In the first use $\min(1,x/3)\le x/3$ and in the others use $1$. These are the bounds of
+\lsrc{Erdos137/LogBounds}{13}{74} and \lsrc{Erdos137/Ratio}{42}{75}.
+If $X>128k$, take $(t,d)=(\lfloor\sqrt k\rfloor,3)$.
+Then $k\ge512$ and $(\sqrt{k}+1)\log X\le 2(\sqrt{k}+1)\log k\le k\log2$
+by putting $y=\sqrt k\ge22$, using $\log y\le4\log2+y/16-1$
+and hence $4\log y\le3y/5$ and $y+1\le23y/22$. The two sides of \eqref{lg:bin}
+are respectively at least $8k\log2$ and at most $7k\log2$.
+Both cases contradict \eqref{lg:bin}. A prime $p>k$ dividing
+$\binom Xk$ divides $B$, and $p^2>X$ makes it a witness.
+See \lsrc{Erdos137/Square}{10}{76} and \lsrc{Erdos137/Square}{45}{77}.
+
+\subsection{Weights at positions of maximal valuation}
+
+Assume henceforth for the analytic argument that $B$ is powerful,
+$a>2^{18}$ and $X>k^2$. For each prime $p$, choose $j(p)\in[0,m]$
+maximizing $v_p(a+i)$. Write $e_p=v_p(a+j(p))$, and put
+\[
+ c_p=\begin{cases}e_p\log p&e_p\ge2,\\0&e_p<2,\end{cases}
+ \qquad A_i=\sum_{j(p)=i}c_p,\qquad
+ A=\log B-\log(m!)-\log\prod_{p\le m}p .
+\]
+All sums over $p$ below may be restricted to prime divisors of $B$
+unless a different range is specified. We claim
+\begin{equation}\label{lg:peak}
+ 0\le A_i\le H,\qquad \sum_i A_i\ge A,\qquad
+ \log B\ge kH-1 .
+\end{equation}
+Indeed the selected powers at $i$ have product dividing $a+i$.
+For $i\ne J=j(p)$, the prime power $p^{v_p(a+i)}$ divides $|i-J|$,
+so the omitted powers at $p$ divide $J!(m-J)!$, a divisor of $m!$.
+If $e_p=1$, powerfulness forces a second multiple and hence $p\le m$.
+The primorial accounts for this extra omitted factor. Finally
+$\log(X/(a+i))\le m/a$ and $km\le a$.
+See \lsrc{Erdos137/Active}{10}{78}, \lsrc{Erdos137/Active}{27}{79},
+\lsrc{Erdos137/LogMass}{25}{80}, \lsrc{Erdos137/LogMass}{44}{81}
+and \lsrc{Erdos137/LogBlock}{8}{82}.
+
+\subsection{The spectral comparison used for a block}
+
+We state the specialization of the OpenAI Beal spectral inequality
+needed here, retaining the metric and local hypotheses in the derivation.
+Let $0<q<1$ and let $0\le l\le u_i\le r$ for $0\le i\le m$. Put
+\[
+ R_b(t)=b+(t-m/2)^2/b,\qquad
+ G_q(x)=x\log q+\sum_{\alpha\in\{1/2,3/2\}}
+ \int_0^{-\log q}\min(x,\alpha e^{-t})\,dt,
+\]
+\[
+ F_i=G_q(u_i)-\tfrac12u_i\log R_b(m-i),\qquad
+ E_q=2\big[-(1-q)(\gamma+\log(2\pi))-q\log q-(1-q)\log(1-q)\big],
+\]
+where $\gamma$ denotes Euler's constant.
+
+\begin{lemma}\label{lg:comp}
+Take $b=m/4$, or take $b=5/2$ when $m=12$. If
+\begin{equation}\label{lg:stable}
+ 2(1-q)<lA-2rH ,
+\end{equation}
+then
+\begin{equation}\label{lg:spectral}
+ \sum_i A_iF_i\ \le\ C_b(H,q):=(1-q)(2H-\log b-2\log q)+E_q.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Use the spectral theorem \lsrc{OAI/NumberTheory/Beal/SpectralBound/Inequality}{21}{83}
+over the totally complex Galois field $K=\mathbb Q(\zeta_4)$.
+The band runs from $1$ to $1/q$, with width $W=1-q$ and logarithmic
+length $-\log q$. Use a nonzero integral row $z=n(X,1)$ with $n>0$
+integral. An integral matrix $T$ with two columns contains every
+Galois conjugate of $z$ as a row and has two designated zero rows.
+Here all rows are rational, so the conjugates share a slot. Put
+$\Xi=I+T^*T$ and $J=\tfrac12\log\det\Xi$. At a finite place $v$
+above $p$ take $h=m-j(p)$ and choose the flag
+\[
+ \begin{pmatrix}h&1\\-1&0\end{pmatrix},
+ \qquad (w,c,d)=(u_{j(p)}c_p,c_p,c_p/2).
+\]
+This matrix has determinant one, $w,c\ge0$ and $d\le c$.
+Only finitely many flags have nonzero parameters.
+The pivot is $n$ and the slope is $h-X=-(a+j(p))$.
+The local conditions bound the ordinary valuation and the valuation
+of every first jet of the slope below by $c/\log p$ and $d/\log p$.
+In the notation of \lsrc{OAI/NumberTheory/Beal/Jets}{29}{84}, a jet
+is a map from the $p$-adic algebraic closure to its completion whose
+additive and Leibniz errors have norms bounded by
+$\max(|x|_p,|y|_p)$ and $|x|_p|y|_p$, respectively.
+For an integer of valuation $e\ge2$ the jet valuation is at least
+$e-1\ge e/2$. For $e<2$ we use integrality of both quantities.
+See \lsrc{Erdos137/Local}{16}{85} and \lsrc{Erdos137/Flags}{30}{86}.
+
+For every nonzero row $(s,t)$ over $K$, stability asks that the
+weighted sum of $w/2$, with sign reversed where $ht-s=0$, have a
+uniform lower bound strictly above $W$. Place weights $\lambda_v$
+above each $p$ add to one. At most one value of $h$ can reverse the
+sign. Its total weight in $w$ is at most $rH$, while the total before
+signs is at least $lA$ by \eqref{lg:peak}. Thus \eqref{lg:stable}
+suffices. See \lsrc{Erdos137/PrimeLift}{21}{87},
+\lsrc{Erdos137/BlockStable}{20}{88} and \lsrc{Erdos137/Input}{52}{89}.
+
+For this input, with $\alpha_h=(h,1)$, the metric penalty and local
+integral are
+\[
+ S_h=\tfrac14\log\det\Xi+\tfrac12\log(\alpha_h\Xi^{-1}\alpha_h^t),
+ \qquad
+ \psi_v=\int_1^{1/q}\min(w,2c/y-w,d/y)\,\frac{dy}{y}.
+\]
+The conclusion of the cited theorem is
+\[
+ \sum_v\lambda_v\big(\psi_v+2W\delta_v-wS_h\big)
+ \le W(J-2\log q)+E_q ,
+ \qquad \delta_v=-\log\max(|nX|_v,|n|_v).
+\]
+Here $E_q$ is the band term after simplification
+(\lsrc{Erdos137/Fee}{19}{90}). The product formula gives
+$\sum_v\lambda_v\delta_v=\log n$ over the finite places. Substituting $y=e^t$ and using
+\[
+ \min(x,2/y-x,1/(2y))=\min(x,1/(2y))+\min(x,3/(2y))-x
+\]
+gives $\psi_v=c_pG_q(u_{j(p)})$, also when $c_p=0$.
+This is the reduction of \lsrc{Erdos137/Reduction}{21}{91}.
+
+It remains to choose the integral rows. The desired matrix has the form
+\[
+ \Xi=s\begin{pmatrix} b+(m/2)^2/b&m/(2b)\\m/(2b)&1/b\end{pmatrix}.
+\]
+Then $\det\Xi=s^2$ and $\alpha_h\Xi^{-1}\alpha_h^t=R_b(h)/s$,
+so $S_h=\tfrac12\log R_b(h)$. For $b=m/4$ take $n=4m$ and append
+to $z$ the rows
+\[
+ (8mX-5m^2,16X-8m),\quad 7\times(m,2),\quad
+ 2\times(m,1),\quad(0,1),\quad(m^2-1)\times(1,0).
+\]
+Here multiplicities denote repeated rows. Direct multiplication
+gives $s=n^2R_b(X)+8m$. For $m=12$, $b=5/2$, take $n=10$ and use
+\[
+ (24X-169,4X-24),\quad 6\times(7,1),\quad(6,1),\quad7\times(1,0).
+\]
+This gives $s=n^2R_b(X)+20$. Include the two zero rows in either
+construction. In both cases $s/n^2\le X^2/b$ by $X\ge m+1$.
+Consequently $J-2\log n\le2H-\log b$, proving \eqref{lg:spectral}.
+See \lsrc{Erdos137/Gram}{61}{92}, \lsrc{Erdos137/Geometry}{83}{93},
+\lsrc{Erdos137/Radius}{96}{94}, \lsrc{Application}{55}{95}
+and \lsrc{Application}{448}{96}.
+\end{proof}
+\subsection{Uniform weights and the infinite tail}
+
+Set $b=m/4$ and $l=r=u_i=2q$. Integrating up to the two break points
+in $G_q$ gives, for $q\le1/24$,
+\begin{equation}\label{lg:uniform}
+ F_i=q\left(2+\log\frac{9}{256q^2 R_b(m-i)}\right).
+\end{equation}
+Indeed, for $\alpha q\le x\le\alpha$, the clipped integral with
+parameter $\alpha$ is $x\log(\alpha/x)+x-\alpha q$.
+For later use, if $x\le\alpha q$ it is $-x\log q$.
+See \lsrc{Erdos137/Gain}{12}{97} and \lsrc{Erdos137/MidGain}{13}{98}.
+Also, for $x>0$,
+\[
+ -x\log x\le x(n\log 2-1)+2^{-n}
+\]
+by applying $\log y\ge1-1/y$ to $y=2^nx$. Apply this with $n=5$
+for $q\le1/40$ and $n=4$ for $q\le1/24$, and with $n=0$ for
+$1-q$. Using $\gamma+\log(2\pi)\ge2.2$ gives
+$E_q\le-4$ and $E_q\le-3.8$, respectively.
+
+\paragraph{Lengths $k\ge128$.}
+Take $q=1/(6\sqrt m)\le1/40$.
+By $R_b(m-i)\le 5m/4\le(3/(16q))^2$, \eqref{lg:uniform} gives
+$F_i\ge2q$. Since $bq^2=1/144$ and $\log144<5$,
+$C_b(H,q)\le2H+1$. These are
+\lsrc{Erdos137/BetterGain}{18}{99} and \lsrc{Erdos137/BetterCost}{58}{100}.
+Pair the factors $i$ and $m+1-i$ in two copies of $m!$.
+This gives $(m!)^2 4^m\le k^{2m}$. Combining with
+$\prod_{p\le m}p\le4^m$ and \eqref{lg:peak} yields
+\[
+ A\ge kH-1-k(\log k+0.694).
+\]
+Put $U=kq$ and $L=\log k$. As $k\le36U^2$, one has $U\ge1.88$,
+$k\le128(U/1.88)^2$ and hence
+$L\le4.86+1.1(U-1.88)$. We have $H\ge12.47$ and $2L\le H$.
+It follows that
+\[
+ U(H-L-0.694)>H+0.525.
+\]
+For $U\ge2.4$ use $2.4(H/2-0.694)>H+0.525$.
+For $1.88\le U<2.4$, expand around $1.88$, using
+$H-L-0.694\ge1.88\cdot1.1$ in the term multiplied by $U-1.88$.
+The resulting lower bound is $1.88(H-4.86-0.694)>H+0.525$.
+Thus $2qA>2H+1$ and $2q(A-2H)>2(1-q)$.
+The latter verifies \eqref{lg:stable}. The former implies
+$\sum A_i F_i\ge2qA>C_b(H,q)$, contradicting \eqref{lg:spectral}.
+See \lsrc{Erdos137/BetterMass}{31}{101},
+\lsrc{Erdos137/BetterReal}{29}{102} and \lsrc{Application}{75}{103}.
+
+\paragraph{Lengths $35\le k\le127$.}
+Here a lower bound on the sum of the $F_i$ is more useful than
+their minimum. The following recipe reconstructs the 93 triples
+$(d,e,w)$ in \lsrc{Erdos137/MidTable}{927}{104} by integer arithmetic.
+Use $d=\lceil\sqrt m\rceil$, and define
+\[
+ P_i=4\big[m^2+4(m-2i)^2\big],\qquad
+ Q_m=\prod_{\substack{2\le i\le m\\
+ i\in\{2,3,5,7,11\}\ \mathrm{or}\ \gcd(i,11!)=1}} i .
+\]
+Take the largest $e\ge0$ and the smallest $w\ge0$ satisfying
+\[
+ 2^e\prod_{i=0}^m P_i\le (9md^2)^k,\qquad m!\,Q_m\le2^w.
+\]
+For example $m=34$ gives $(6,6,166)$. Each prime up to $m$ occurs
+in $Q_m$. Set $q=1/(4d)$, $T=d^2/m$, $D=1+0.694w$.
+Then $q\le1/24$ and $A\ge kH-D$. Since the logarithm in
+\eqref{lg:uniform} has argument $9md^2/P_i$,
+\[
+ \sum_i F_i\ge q(2k+0.693e)=:L_0,\qquad
+ F_i\le q(2.82+T-1)=:M_0 .
+\]
+For the upper bound use $R_b\ge m/4$, $\log(9/4)\le0.82$ and
+$\log T\le T-1$. The deficit calculation
+\[
+ \sum_i A_iF_i=H\sum_iF_i-\sum_i(H-A_i)F_i\ge HL_0-M_0D
+\]
+uses only $H-A_i\ge0$, $M_0\ge0$ and $\sum_i(H-A_i)\le D$.
+See \lsrc{Erdos137/FiberSum}{9}{105},
+\lsrc{Erdos137/MidGain}{35}{106} and \lsrc{Erdos137/MidReal}{8}{107}.
+On the other hand $\log(1/(bq^2))=\log(64T)\le4.16+T-1$, whence
+\[
+ C_b(H,q)\le C^*(H):=(1-q)(2H+4.16+T-1)-3.8 .
+\]
+
+For clarity, the remaining 93 checks are the following exact tests,
+with $H_0=12.47$. For each integer $m=34,\ldots,126$ use the above
+recipe and check
+\begin{align*}
+ 2(1-q)&<L_0,\\
+ 2(1-q)&<2q\big((k-2)H_0-D\big),\\
+ C^*(H_0)&<H_0 L_0-M_0D .
+\end{align*}
+These are the last three integer comparisons in
+\lsrc{Erdos137/MidNat}{44}{108} after clearing denominators.
+For example the first is $8000d<2000k+693e+2000$.
+The second inequality persists for $H\ge H_0$ because $k>2$,
+and the third persists by the first. We have both stability and a
+strict contradiction to \eqref{lg:spectral}.
+See \lsrc{Erdos137/MidCost}{39}{109},
+\lsrc{Erdos137/MidReal}{24}{110} and \lsrc{Application}{153}{111}.
+
+\subsection{Position-dependent weights for lengths thirteen through thirty-four}
+
+The next estimates hold above the respective start cutoffs of the first
+table. The following four rows give all parameters, writing $h=\log a$
+and $h_0$ for its certified lower bound.
+\[
+\begin{array}{rccccc}
+\toprule
+ k& b&q&l&r& h_0\\
+\midrule
+17\text{--}34&m/4&2/25&0.07&0.18&12.47\\
+15,16&m/4&2/25&0.07&0.18&18\\
+14&m/4&2/25&0.10&0.19&24.26\\
+13&5/2&3/32&0.12&0.22&32.57\\
+\bottomrule
+\end{array}
+\]
+For the first three rows we have $m!\le 2^{6m}$ and
+$\prod_{p\le m}p\le4^m$, so $A\ge kH-1-5.6m$. Substitution at the
+least $m$ in each row and $H\ge h_0$ verifies \eqref{lg:stable}.
+For $k=13$ use $12!\le2^{29}$, giving
+$A\ge13H-1-53\log2$. See \lsrc{Erdos137/SmallMargin}{8}{112},
+\lsrc{Erdos137/Teen}{74}{113}, \lsrc{Erdos137/LastTwo}{88}{114}
+and \lsrc{Erdos137/RadiusData}{20}{115}.
+
+\paragraph{Local weights.}
+We give a compact way to regenerate the integer data checked in Lean.
+Put $M=10^6$, $R=R_b(m-i)$ and for each $0\le i\le m$ take
+\[
+ s_i=\frac1{2\sqrt R},\qquad
+ U_i=\left\lfloor M\min\left(s_i,\sqrt{\tfrac{3q}{2}s_i}\right)\right\rfloor,
+ \qquad u_i=U_i/M .
+\]
+Equivalently take the largest integer $U_i\ge0$ with
+$4RU_i^2\le M^2$ and $16RU_i^4\le9q^2M^4$.
+The formalization stores explicit integers in base $10^8$,
+the least significant digit first. Its proof only needs the following
+inequalities, so optimality of a weight plays no role. In all rows
+$l\le u_i\le r$ and $q/2\le u_i\le1/2$. Put $x=u_i$ and define
+$g_i=V_i/M$ by the first column of the following identities:
+\[
+\begin{array}{ccl}
+\toprule
+ g_i &\text{condition}& F_i-g_i\\
+\midrule
+ x-q/2 & x\le3q/2 & x\log\big(1/(2x\sqrt R)\big)\\
+ 2x-2q & x\ge3q/2 & x\log\big(3q/(4x^2\sqrt R)\big)\\
+\bottomrule
+\end{array}
+\]
+The identities follow by the two clipped integrals used for
+\eqref{lg:uniform}. Each difference is nonnegative by the corresponding
+squared or fourth-power test. See \lsrc{Erdos137/SmallNat}{6}{116},
+\lsrc{Erdos137/SmallPoint}{16}{117}, \lsrc{Erdos137/RadiusPoint}{32}{118}
+and \lsrc{Erdos137/RadiusPoint}{48}{119}.
+
+\paragraph{Accounting for omitted prime powers.}
+For each prime $p\le m$, let $D_p$ be the maximum over $0\le J\le m$
+of the following integer quantities, including the second quantity
+only when $k<p^2$:
+\[
+ \sum_{i\ne J}V_i v_p(|i-J|),\qquad
+ \sum_{i\equiv J\pmod p} V_i .
+\]
+Both sums are over positions $0,\ldots,m$. As $m\le33$, five tests for
+divisibility by $p$ suffice at each nonzero distance. For $e_p\ge2$
+the first sum with $J=j(p)$ bounds all the omitted exponents weighted by
+$V_i$. For $e_p=1$ the second sum includes the peak as well. In that
+case $p\le m$ by powerfulness and $k<p^2$ because a full period would
+contain a multiple of $p^2$. This proves
+\begin{equation}\label{lg:weight}
+ \sum_i A_iF_i\ge \sum_i A_ig_i\ge
+ h\sum_i g_i-\sum_{p\le m}\frac{D_p}{M}\log p
+\end{equation}
+by expanding $\sum_i g_i\log(a+i)$. The prime sums here and below run
+only over primes. See \lsrc{Erdos137/PeakLoss}{10}{120},
+\lsrc{Erdos137/SmallVal}{12}{121} and \lsrc{Erdos137/GlobalLoss}{15}{122}.
+
+\paragraph{Rational bounds for the comparisons.}
+For the successive primes $2,\ldots,31$ the following integers $P_p$
+are upper bounds for $1000\log p$:
+\[
+ 694,\ 1099,\ 1610,\ 1946,\ 2398,\ 2565,\ 2834,\ 2945,\
+ 3136,\ 3368,\ 3434 .
+\]
+For verification reduce by powers of two to $1\le y\le2$,
+put $z=(y-1)/(y+1)$ and use
+\[
+ S=2\sum_{j=0}^6\frac{z^{2j+1}}{2j+1},\qquad
+ S\le\log y\le S+\frac{2z^{15}}{15(1-z^2)}.
+\]
+Integration of $2/(1-z^2)$ gives the stated remainder.
+For the dyadic part use $0.693147180<\log2<0.693147181$.
+These bounds also follow by continuing the same series through degree
+$19$ at $z=1/3$.
+This verifies \lsrc{Erdos137/SmallLogs}{48}{123} with the
+bounds of \lsrc{Erdos137/LogCert}{67}{124}.
+We also use $\gamma+\log(2\pi)\ge2.415$. Indeed
+$\sum_{i=1}^{32}1/i-\log32-1/64\ge0.57713$ is a lower bound for
+$\gamma$ by the trapezoidal estimate on each subsequent unit interval.
+Also $2\pi>4\cdot1.570796$ gives $\log(2\pi)\ge1.83787$
+by the same series. These bounds give \lsrc{Erdos137/SmallCost}{72}{125}.
+
+In the first three rows of the parameter table one gets
+\[
+ C_{m/4}(H,2/25)\le1.84H-0.92\log(m/4)+0.762.
+\]
+In the last row $C_{5/2}(H,3/32)\le1.8125H-0.293$.
+For the first inequality reduce the logarithms of $q$ and $1-q$
+to $32/25$ and $46/25$. For the second use $3/2$, $29/16$ and $5/4$
+for $q$, $1-q$ and $b$, respectively.
+See \lsrc{Erdos137/SmallRHS}{8}{126} and \lsrc{Erdos137/RadiusRHS}{7}{127}.
+
+\paragraph{Final table tests.}
+Let $V=\sum_i V_i$ and $D=\sum_{p\le m}D_pP_p$. We have
+$H\le h+0.0002$ from $m\le33$ and $a>2^{18}$.
+For $k=17,\ldots,34$, $k=15,16$, and $k=14$, respectively, put
+$\eta=0.512,0.387,0.321$. In the same order
+$\log(m/4)$ is at least $1.386$, $1.25$ and $\log(13/4)$, giving
+$C_{m/4}(H,2/25)\le1.84h-\eta$. For every row of these three groups
+the exact tests are
+\begin{equation}\label{lg:table}
+ V\ge1840000,\qquad
+ D<(V-1840000)(1000h_0)+10^9\eta .
+\end{equation}
+Thus \eqref{lg:weight} is strictly greater than the cost at $h_0$
+and the inequality persists for $h\ge h_0$. In detail, the
+linear lower bound $hV/M-D/10^9$ exceeds $1.84h-\eta$.
+The tables and their transfers to the real inequality are in
+\lsrc{Erdos137/SmallTable}{177}{128}, \lsrc{Erdos137/SmallReal}{36}{129},
+\lsrc{Erdos137/Teen}{36}{130} and \lsrc{Erdos137/LastTwo}{54}{131}.
+
+For $k=13$ the first seven $U_i$ are
+\[
+ 121626,\ 141022,\ 153521,\ 168726,\ 186346,\ 203196,\ 210877 ,
+\]
+with $U_{12-i}=U_i$. The check gives $V=1920000$ and $D=3723606429$.
+Since $h\ge32.57$,
+\[
+ 1.92h-3.723606429>1.8125(h+0.0002)-0.293.
+\]
+See \lsrc{Erdos137/RadiusData}{54}{132}. This contradicts
+\eqref{lg:spectral} in the last row as well. The applications are
+\lsrc{Application}{231}{133}, \lsrc{Application}{295}{134},
+\lsrc{Application}{396}{135} and \lsrc{Application}{461}{136}.
+The auxiliary estimate \lsrc{Application}{392}{137} at $2^{55}$
+does not enter this last deduction.
+\subsection{Completing the finite ranges}
+
+In the next two arguments write $n=a-1$. A bit vector represents a set of
+indices, with bit $i$ equal to one precisely for membership. A periodic
+pattern of length $P$ can be repeated $2^d$ times by $d$ doublings,
+each appending a copy shifted by the current length. Induction gives
+the bit at $i$ from the original bit at $i\bmod P$ within this span.
+The checkers verify span bounds before using a pattern. A failed
+precondition keeps all candidates. See \lsrc{Erdos137/BitTile}{22}{138}.
+
+\paragraph{Lengths 15 and 16.}
+For $2^{18}<a\le 2^{26}$ use 64 consecutive segments of $2^{20}$
+starts beginning at $262145$. The checked range extends through
+$67371008$. For every prime $17\le p\le157$, keep a start only if
+\[
+ n\bmod p < p-15\qquad\text{or}\qquad n\bmod p^2\ge p^2-16 .
+\]
+The first alternative says the first fifteen terms miss $p$.
+The second allows a multiple of $p^2$ in the first sixteen.
+Without either alternative, $p$ is a witness for both lengths.
+The patterns have periods $p$ and $p^2$ with the initial shift
+determined by the first $n$ in the segment.
+The intersection of these sets is checked for equality to the set
+given by explicit triples $(i,t,p)$ for each segment. A triple
+contributes bit $i$ only if $t<15$, $p$ is prime, $p\ge17$ and
+$p\parallel a+t$ at that start. There are 1,055 triples altogether.
+Equality removes every remaining possibility. See
+\lsrc{Erdos137/BitMask}{22}{139}, \lsrc{Erdos137/BitProof}{34}{140}
+and \lsrc{Erdos137/BitTable}{388}{141}.
+
+\paragraph{Length 14.}
+It suffices to handle $0\le n<2^{35}$. In a powerful block, a prime
+with just one multiple among $n+1,\ldots,n+14$ must have its square
+dividing that multiple. For $p=13$ there are two multiples only if
+$n\bmod13=12$. For $p=11$ there are two only if $n\bmod11\ge8$.
+Thus a necessary condition is
+\[
+ \begin{aligned}
+ &n\bmod13=12 &&\text{or}&& n\bmod169\ge155,\\
+ &n\bmod11\ge8 &&\text{or}&& n\bmod121\ge107.
+ \end{aligned}
+\]
+The simultaneous test retains 1,025 residues $r$ modulo
+$S=13^2\cdot11^2=20449$. Write $n=r+Si$. Each row checks
+$0\le i<1680265=\lceil 2^{35}/S\rceil$, which suffices even for $r=0$.
+See \lsrc{Erdos137/Pair14}{62}{142} and \lsrc{Erdos137/StrideProof}{35}{143}.
+
+For every prime $17\le p\le179$ mark the indices
+\[
+ i\equiv-(r+1+t)S^{-1}\pmod P,\qquad 0\le t<14,\quad P=p,p^2,
+\]
+checking each supplied modular inverse by multiplication. Keep an
+index if it is unmarked for $p$ or marked for $p^2$. Every other
+index has a witness. Intersect these sets and compare with the
+explicit witnesses as above, now with $t<14$.
+The 1,025 lists contain 58,159 triples in total. The extra prime
+$1009433$ is certified by a gcd with $1004!$, since its integer
+square root is $1004$. The range proof checks the gaps between
+successive included residues against the necessary condition.
+See \lsrc{Erdos137/Stride}{64}{144}, \lsrc{Erdos137/StrideExtra}{7}{145},
+\lsrc{Erdos137/StrideProof}{56}{146}, \lsrc{Erdos137/StrideTable}{6154}{147}
+and \lsrc{Erdos137/StrideProof}{76}{148}.
+
+\paragraph{Length 13.}
+Take $2^{18}<a\le 2^{47}$. There is an index $1\le i\le11$ such
+that, with $y=a+i$,
+\[
+ \gcd(y,30)=1,\qquad
+ (7\nmid y\ \text{or}\ i=6),\qquad
+ (11\nmid y\ \text{or}\ 2\le i\le10).
+\]
+Test these eleven indices for $a=0,\ldots,2309$ and use periodicity
+modulo $2310$. At these positions every prime divisor of $y$ occurs in
+only one term of the block. Indeed this is immediate for primes at
+least $13$, and the specified index restrictions ensure it for $7$
+and $11$. If $B$ were powerful then $y$ would itself be powerful.
+Also the unique multiple of $13$ in the block would be divisible
+by $169$. Since $y$ is interior, its distance from this multiple is
+at most 11. We have obtained
+\begin{equation}\label{lg:anchor}
+ 2^{18}<y\le2^{47}+12,\qquad
+ y\bmod169\in[0,11]\cup[158,168].
+\end{equation}
+See \lsrc{Erdos137/Clean13}{51}{149} and \lsrc{Erdos137/Anchor}{38}{150}.
+
+Write $y=B_1^2 B_2^3$ with $B_1,B_2$ positive, removing an exponent
+three at each prime of odd valuation. Both factors are coprime to $30$.
+Enumerate integers coprime to $30$ in increasing order by
+\[
+ f(8j+t)=30j+r_t,\qquad (r_0,\ldots,r_7)=(1,7,11,13,17,19,23,29).
+\]
+It suffices to check $y=f(u)^2 f(v)^3$ for
+$0\le u<2^{22}$, $0\le v<2^{14}$, since $f(2^{22})^2$ and
+$f(2^{14})^3$ both exceed $2^{47}+12$.
+See \lsrc{Erdos137/PowerParam}{39}{151} and \lsrc{Erdos137/Unit30}{7}{152}.
+
+For each such pair satisfying \eqref{lg:anchor}, the certificate
+supplies two primes $L,R\ge13$. Put $d=y\bmod L$, $e=R-(y\bmod R)$.
+The precise tests are
+\[
+ d,e>0,\qquad L^2\nmid y-d,\qquad R^2\nmid y+e,\qquad
+ d\le1\ \text{or}\ e\le1\ \text{or}\ d+e\le13 .
+\]
+If $d\le i$, the left term $y-d$ gives a witness. Otherwise $d\ge i+1$
+and the last test forces $e\le12-i$, so $y+e$ does. In either case
+we contradict powerfulness. This is \lsrc{Erdos137/Anchor}{16}{153}.
+
+For completeness, the finite enumeration has a convenient check of
+coverage. The root rectangle is partitioned by cuts along either
+axis. A rectangle is discarded if its lower left value exceeds the
+upper bound in \eqref{lg:anchor}. In every other leaf traverse in
+increasing $v$ and then increasing $u$ within each row. The state is
+a natural number, read from the least significant end. A point outside
+\eqref{lg:anchor} leaves the state unchanged. At a qualifying point,
+read $L$ and $R$ in the next two 16-bit fields, check the above tests
+including primality, and remove both fields on success. Failure sets
+the state to zero. Since zero is absorbing, a nonzero final state proves
+that each required pair was checked. Joining adjacent boxes proves the
+assertion for their union. The supplied partition has 250 discarded
+leaves and 1,951 enumerated leaves covering 3,995,648 visited points,
+of which 843,604 consume a prime pair. These counts concern index pairs,
+allowing repeated values of $y$. The logical checks are
+\lsrc{Erdos137/AnchorGrid}{47}{154}, \lsrc{Erdos137/AnchorGrid}{76}{155},
+\lsrc{Erdos137/AnchorTable}{6245}{156} and \lsrc{Erdos137/AnchorGrid}{82}{157}.
+
+\begin{proof}[Proof of Proposition~\ref{lg:target}]
+Starting with \lsrc{Application}{121}{158}, the initial and
+square ranges and the infinite estimate settle $k\ge128$.
+The successive extensions \lsrc{Application}{197}{159},
+\lsrc{Application}{261}{160}, \lsrc{Application}{325}{161} and
+\lsrc{Application}{408}{162} apply the corresponding rows of the first
+table and the finite checks above. At $k=13$, combine the initial
+range, the rectangle proof and the radius estimate by
+\lsrc{Application}{493}{163}. Substitution of the certified grid
+gives \lsrc{Application}{513}{64}, as claimed.
+\end{proof}
+
+
+\section{The height bound for a restricted triple}\label{sec:height}
+
+Let $N=a+1\ge 2^{44}$, where $a\ge1$, and assume that for every
+$p\ge5$ prime, every member of $N-1,N,N+1$ divisible by $p$ is
+divisible by $p^2$. This restriction matters even in the analytic
+argument, through a local derivative estimate at the two neighbours.
+We prove the following implication, isolating the precise family of
+tests used in the proof. The construction of the tests can therefore
+be read independently of the numerical bounds in this section.
+
+\begin{proposition}\label{ht:prop}
+Assume the assertion \texttt{TrialRoute} of
+\lsrc{UpRoute}{16}{164}, specified below at the level of the local
+integrals. Write $m_p=v_p(N)$ and
+$J_N=\sum_{p\ge5,\ m_p\ge3}m_p\log p$. Then
+\begin{equation}\label{ht:budget}
+ 10\log N+5J_N\le B_{\min(2,m_2),\min(2,m_3)}\log 2,\qquad
+ B=\begin{pmatrix}671&585&421\\617&530&367\\513&427&264\end{pmatrix}.
+\end{equation}
+Indices begin at zero. This is the implication
+\lsrc{UpRoute}{65}{165} with conclusion
+\lsrc{Erdos137/HeightTable}{19}{3}.
+\end{proposition}
+
+\subsection{Two orders at one of the two real places}
+Put $\alpha=3/25$, $\beta=3/10$ and
+\[
+ A(t)={\bf1}_{(\alpha,1]}(t)+{\bf1}_{(\beta,1]}(t),\quad
+ R_0=\int A=79/50,\qquad Q_0=\int A^2=(\beta-\alpha)+4(1-\beta).
+\]
+Use the support $\mathcal S=\{2,3\}\cup\{p:p\mid N(N^2-1)\}$.
+At $p\in\mathcal S$ the data $(c_p,d_p,x_p)$ are in units of $\log p$.
+For $m=m_p$ the first two entries are
+\[
+\begin{array}{c|ccc}
+ & m=0&m=1&m\ge2\\ \hline
+ 2&(0,-1)&(0,-1/2)&(m-1,m-1)\\
+ 3&(0,-1)&(0,-1/2)&(m-1,m-3/2)\\
+ p\ge5&(0,0)&\text{excluded}&(m,m-1)
+\end{array}
+\qquad
+ x_p=\begin{cases}c_p/4&p\ge5,\ m\ge3,\\
+ (11/50)c_p&\text{otherwise}.\end{cases}
+\]
+In the auxiliary argument of the jet estimate we substitute $1$ at
+$3$ and $0$ elsewhere. At $3$ this argument matters only when
+$3\nmid N$, in which case $3\mid N^2-1$. At $p\ge5$ the restriction
+on the two neighbours excludes an adjacent valuation of one. The proof never requires a search for the exact
+valuation of $N^2-1$ in this table
+(\lsrc{Erdos137/MixedRestricted}{10}{166},
+\lsrc{Erdos137/MixedLocal}{8}{167},
+\lsrc{Erdos137/MixedLocal}{17}{168}).
+Write
+\begin{align*}
+ P(c,d,x)&=\int_\alpha^\beta \min\{x/(2t),c-x/(2t)\}\,dt\\
+ &\quad+\int_\beta^1\min\{x/t,d,2c-x/t\}\,dt,\\
+ V&=\sum_{p\in\mathcal S}P(c_p,d_p,x_p)\log p,\qquad
+ S=\tfrac12\log 2\sum_{p\in\mathcal S}x_p\log p,\\
+ C&=\tfrac{7}{10}\log2+\tfrac{37}{150}\log3 .
+\end{align*}
+Thus $V-2S$ is exactly the sum of the weak pivots. Equivalently
+we may insert a sum over places $v\mid p$, multiplying each term
+by $\mu_v=[K_v:\mathbb Q_p]/[K:\mathbb Q]$ for the field $K$ used
+below. The weights sum to one over $p$. This explains both the
+homogeneity factor $\log p$ and invariance on enlarging $K$
+(\lsrc{GeomFrame}{35}{169}, \lsrc{LocalVolume}{34}{170},
+\lsrc{LocalVolume}{59}{171}).
+
+Define $h=\log(N+\sqrt{N^2-1})/12$ and
+$H=h+\tfrac12\log(1+e^{-4h})$. The comparison to be proved is
+\begin{equation}\label{ht:master}
+ V-2S\le R_0 H+\tfrac12\mathcal A+\tfrac12 C+
+   \tfrac18(\log12) Q_0 .
+\end{equation}
+Here $\mathcal A$ is the archimedean integral evaluated below.
+The factor two multiplying $S$ comes from the degree of the base
+field. Only one embedding of this field carries the two positive
+orders. Both embeddings carry the common trace.
+
+\subsection{The point field and its heights}
+Take a totally complex Galois number field containing
+\[
+ r^2=3,\quad \xi^2-r\xi+1=0,\quad I=2\xi-r,\quad I^2=-1,\quad
+ z^{12}-1=2INz^6 .
+\]
+One may take a normal closure after adjoining the displayed roots.
+The primitive twelfth root $\xi$ and the point
+\[
+ q=\frac{\xi z+r-\xi}{z+1},\qquad F=\mathbb Q(r),\qquad K=F(q)
+\]
+are those of \lsrc{JSP300/CoverFieldComplex}{18}{172} and
+\lsrc{JSP300/Orbit}{10}{173}. Indeed $\xi^3=I$ and $\xi^6=-1$,
+while $\xi^4\ne1$. Neither $z=0$ nor $z^{12}=1$ is possible.
+The absolute values of $z^6$ at infinity are
+$N\pm\sqrt{N^2-1}$, since $z^6=I(N\pm\sqrt{N^2-1})$.
+In particular a real image of $q$ is impossible. It would make
+$q-r+\xi$ and $q-\xi$ conjugates, whereas the former equals
+$-z$ times the latter. Thus $K$ is totally complex and $[K:F]\ge2$.
+To bound the degree above, set $u=q-r+\xi$, $v=q-\xi$.
+Then $u-v=I$, $uv=q^2-rq+1$, and
+\[
+ \frac{u^{12}-v^{12}}{u-v}=2N(uv)^6 .
+\]
+The left side is a symmetric polynomial in $u,v$ of degree eleven,
+hence a polynomial over $F$ in $q$ of degree at most eleven.
+The right side has degree twelve. This gives $[K:F]\le12$
+(\lsrc{JSP300/CoverFieldPoint}{55}{174},
+\lsrc{JSP300/CoverFieldPointLower}{29}{175},
+\lsrc{JSP300/CoverFieldPointDegree}{45}{176}).
+
+To see normality, the roots with fixed $I$ have sixth powers
+$z^6$ and $-z^{-6}$. They are of the forms $\xi^{2j}z$ and
+$\xi^{2j+1}/z$. Their displayed coordinates belong to $F(q)$.
+For example the substitution $z\mapsto \xi^2z$ acts by a fractional
+linear transformation over $F$, as does $z\mapsto\xi/z$.
+This follows by conjugating each substitution by the coordinate map
+and replacing $\xi$ by $\xi^{-1}$, which interchanges the two
+coordinates of the ratio $-u/v$. Changing the sign of $I$ can be
+absorbed by inversion of $z$ and interchanging $\xi$ and $r-\xi$.
+Changing $r$ to $-r$ with $I$ fixed translates $q$ by $-r$.
+Thus every conjugate belongs to $K$ (\lsrc{JSP300/Conjugates}{40}{177},
+\lsrc{JSP300/CoverFieldPointGalois}{10}{178}).
+
+At an archimedean embedding use the split norm whose square on
+$(x,y)$ is $|y-\xi x|^2+|y-(r-\xi)x|^2$. Its determinant in
+absolute value at the level of the linear change of coordinates is
+one. For $x\ne0$ the log norm of $(x,xq)$ is
+\[
+ \log |x|+\tfrac12\log |q^2-rq+1|+H .
+\]
+Indeed the two magnitudes apart from $|x|$ are $1/|1+z|$ and
+$|z|/|1+z|$, and $|\log |z||=2h$.
+The form $q^2-rq+1=z/(z+1)^2$ has integral inverse since
+$z$ is an algebraic unit. At a finite place the form therefore
+has absolute value $\max(1,|q|_v)^2$, by considering $|q|_v>1$
+and $|q|_v\le1$ separately. Applying the product formula gives
+height $H$ for the marked line for any nonzero scalar $x$. More precisely,
+with absolute values at finite places extending $|p|_p=p^{-1}$,
+put
+\[
+ U=-\sum_{v\ \mathrm{finite}}\mu_v\log\max(1,|q|_v).
+\]
+The archimedean mean for $x=1$ is $H+U$. This agrees with the Lean
+sum of $\mathrm{delta}/[K:\mathbb Q]$, where the local degree is
+included in the finite absolute value
+(\lsrc{JSP300/PointRows}{18}{179},
+\lsrc{JSP300/PointHeight}{25}{180},
+\lsrc{GeomPoint}{49}{181},
+\lsrc{UpMarkMean}{30}{182}).
+
+\subsection{Choice of flags and stability}
+The twelve ordered bases have first basis matrix
+$\left(\begin{smallmatrix}2&r\\ r&2\end{smallmatrix}\right)$.
+To pass to the next matrix apply
+$(x,y)\mapsto (x+y,(r+1)y-x)$ to both rows, multiplying the
+new second row by $2-r$. The determinant stays one.
+Write $(x_j,y_j)$ for the first row at step $j$, $0\le j<12$.
+Then
+\[
+ x_j^2-rx_jy_j+y_j^2=(2+r)^j,\qquad
+ (1+\xi^j)y_j-(\xi^{j+1}+r-\xi)x_j=0 .
+\]
+These follow by induction, with the wedge multiplied by $1+\xi$
+on each turn. The row is primitive and $2+r$ is a unit.
+Its height is $\tfrac12\log 2$ by the product formula
+(\lsrc{JSP300/Directions}{24}{183}, \lsrc{JSP300/Directions}{42}{184},
+\lsrc{JSP300/FlagLength}{9}{185}, \lsrc{JSP300/FlagLength}{49}{186}).
+
+At each finite place above $p$, $|z|_v=1$. Choose the closest
+twelfth root $t$ to $z$. For each other root $t'$ one has
+$|z-t'|_v\ge |t-t'|_v$. Multiplying and using the derivative
+of $X^{12}-1$ at $t$ gives
+\[
+ |z-t|_v|12|_v\le |z^{12}-1|_v=|2N|_v .
+\]
+The corresponding condition on the label $j$, $t=\xi^j$, is
+\[
+ |6(y_j-qx_j)|_v\le |N|_v\max(1,|q|_v).
+\]
+Indeed $|(1+z)y_j-(\xi z+r-\xi)x_j|_v=|z-\xi^j|_v$ since
+$y_j-\xi x_j$ is a unit, and the two coordinates of the point
+before division by $1+z$ have maximum norm one. This last inequality
+on $j$ is defined over $K$. Choose any such $i(v)$ downstairs,
+using one extension to give existence. The same label works in
+\emph{every} extension, even in the case of a tie
+(\lsrc{JSP300/Proximity}{17}{187}, \lsrc{JSP300/CoverFieldDescent}{63}{188}).
+
+At an active place ($p^2\mid N$) the local distance of the two
+lines, measured by the normalized determinant, is at most
+$p^{-c_p}$. For any fixed $j$, the product formula applied to
+$y_j-qx_j\ne0$ bounds the sum of negative finite log distances
+by $H+\tfrac12\log2$. In fact the normalized determinant at
+infinity is at most one in the split metric. Hence
+\[
+ \sum_{v:\,i(v)=j}\mu_v c_{p(v)}\log p(v)\le H+\tfrac12\log2 .
+\]
+Here and below place sums involving $c_p,d_p,x_p$ may be restricted
+to $\mathcal S$. Since $x_p\le c_p/4$ and the centre has no
+simple prime $\ge5$,
+\[
+ \sum_p x_p\log p\ge(11/50)(\log N-\log2-\log3).
+\]
+Also $2H\le(\log N+\log2)/6+0.00009$, by
+$e^{-4h}\le N^{-1/3}\le 0.00009$. Substitution at $\log N\ge44\log2$
+gives
+\[
+ (H+\tfrac12\log2)/4<(11/100)(\log N-\log2-\log3).
+\]
+Thus each label takes strictly less than half the total weight.
+The marked conjugates over $F$ are distinct because $q$ generates
+$K/F$ and there are at least two of them. These are the concentration
+and marked-line conditions in \lsrc{UpTower}{20}{189}
+(\lsrc{GeomFrame}{77}{190}, \lsrc{Erdos137/MixedHeight}{41}{191},
+\lsrc{GeomFrame}{72}{192}).
+
+\subsection{Jet bounds for the same choice of labels}
+Here we explain the local hypothesis called \texttt{Fits}. We use the
+non-archimedean jets of \lsrc{JSP300/Jet}{14}{193}. A jet has an isometric
+field map $f$ and a function $D$ satisfying
+\begin{align*}
+ |D(x+y)-Dx-Dy|&\le\max(|x|,|y|),\\
+ |D(xy)-f(x)Dy-f(y)Dx|&\le |x|\,|y|.
+\end{align*}
+Call $x$ good if $|x|,|Dx|\le1$. Good elements form a ring, closed
+under inversion of good elements of norm one. For a polynomial with good coefficients,
+applying the two inequalities to a root of norm at most one gives
+$|f(P'(x))Dx|\le1$. In particular a root with unit derivative is
+good. The statement is uniform over jets for which $r$ is good.
+Then $\xi$ is good by its quadratic equation with derivative $I$,
+a unit. This also gives goodness of every target $\xi^j$.
+See \lsrc{JSP300/JetActive}{26}{194}.
+
+The local matrix for $p^2\mid N$ is the ordered basis with label
+$i(v)$. In its row coordinates write
+$(1+z,\xi z+r-\xi)=a' (x_j,y_j)+b'(u_j,v_j)$.
+Here $|a'|=1$ and $|b'/a'|\le |N/6|$ by unimodularity and the
+projected bound. Multiplying the point by a nonzero scalar does
+not change this ratio. For $p^2\nmid N$ the local matrix is the
+identity if $|q|\le1$ and
+$\left(\begin{smallmatrix}0&1\\-1&0\end{smallmatrix}\right)$
+otherwise. Thus the ratio $\lambda$ of the second to the first
+coefficient satisfies $|\lambda|\le p^{-c_p}$ in all cases.
+The additional assertion is $|D\lambda|\le p^{-d_p}$.
+The local flags have finite support
+(\lsrc{LocalFlag}{65}{195}, \lsrc{LocalGlobal}{32}{196}).
+
+\paragraph{Active places.}
+For $t=\xi^{i(v)}$ put $h'=N/36$ and $s=(z-t)/(6h')$.
+At an active place $h'$ is good, by cancelling the factors of
+$36$ dividing the numerator locally and inverting only units.
+The chosen label gives $|s|\le1$. In
+\[
+  (t+6h'X)^6=t^6+36h'Q(X)
+\]
+the binomial coefficients give $Q$ good coefficients. The equation
+for $s$ is
+\[
+  t^6 Q(s)+18h' Q(s)^2-I(t+6h's)^6=0.
+\]
+Its derivative is $z^5(z^6-IN)$, a unit. Thus $s$ and $z$ are good.
+Since $b'$ is linear in $z$ and vanishes at $t$, the ratio
+$\lambda/(N/6)$ is good. To multiply back, write the jet
+inequality for $(N/6)\cdot(\lambda/(N/6))$. For $\theta=N/6$ the scalar estimate is
+\[
+ |D\theta|\begin{cases}1&p=2,\\ |r|&p=3,\\ |p|&p\ge5\end{cases}
+ \ \le\ |\theta|.
+\]
+For $p\ge5$ factor the integer into powers of $p$ and a unit,
+using $|Dp|\le1$. At $3$ use $r^2=3$ to control $D3$.
+At $2$ note that $2=(r-1)^2(2+r)$, with $2+r$ a good unit.
+Expanding the square by the jet inequality first gives
+$|D((r-1)^2)|\le |2|$, since $|r-1|^2=|2|$.
+Iteration gives the asserted estimates
+(\lsrc{JSP300/JetScalar}{125}{197},
+\lsrc{JSP300/ActiveEstimate}{14}{198}). This gives exactly
+the three active values of $d_p$.
+See \lsrc{JSP300/Rescale}{50}{199},
+\lsrc{LocalActive}{46}{200}, \lsrc{LocalActive}{86}{201}
+and \lsrc{LocalPadic}{44}{202}.
+
+\paragraph{Inactive places.}
+Put $u^2=(N-1)(N+1)$ with sign chosen so that $z^6=I(N-u)$.
+At odd $p\ge5$, the hypothesis on the neighbours ensures that $u$
+is a unit or $|u|\le |p|$. Squaring gives
+$|2u|\,|Du|\le\max(|D(u^2)|,|u|^2)$.
+In the second case the scalar inequality
+$|D(u^2)|\,|p|\le |u^2|$ follows by factoring the integer $u^2$
+into powers of $p$ and a unit. Thus $u$ is good in both cases.
+The sixth power has unit derivative at $z$, so $z$ is good too
+(\lsrc{LocalOdd}{30}{203}, \lsrc{LocalOdd}{54}{204}).
+
+At $3$ one has $|Da|\,|r|\le |a|$ for rational integers $a$.
+If $3\nmid N$, then $|u|\le |r|$ and the preceding square estimate
+still gives goodness of $u$. Taking the sixth root costs at most
+$|3|^{-1}$. If $3\mid N$, $u$ is a unit. Use $z^{24}-1=4Nu(z^6)^2$, whose right side has norm at most
+$|3|$ and derivative of norm at most $|r|$. With $w=z^8-1$ one has
+$|w|^3\le|3|$ by expanding $(1+w)^3-1$. Applying the jet inequalities
+to $w^3+3w^2+3w$ with the separate errors bounded by
+$|3|$ and $|D3|\le |r|$ gives $|3(1+w)^2|\,|Dw|\le |r|$.
+The eighth power is tame, so $|Dz|\,|r|\le1$
+(\lsrc{JSP300/JetWild}{112}{205}, \lsrc{LocalOdd}{79}{206}).
+
+At $2$ the estimate $|D2|\le |2|$ gives $|Da|\le|a|$
+for rational integers. For odd $N$, $4\mid u^2$ gives
+$|u|\le|2|$ and the square estimate gives $|Du|\le1$.
+The sixth root then costs at most $|2|^{-1}$.
+For even $N$ write $c=IN/2$ and $y=(z^6-1)/2$. The equation
+$(z^6-1)(z^6+1)=4cz^6$ gives $|y|\le1$ and
+$y^2+y-c(2y+1)=0$, with unit derivative. Thus $y$ is good.
+For $w=z^3-1$ we have $w^2+2w=2y$, so $|w|^2\le|2|$.
+The two jet errors for $w^2$ and $2w$ and the error on adding
+them are bounded by $|2|$. Hence $|2z^3|\,|Dw|\le|2|$,
+and extracting the cube root is tame. This even case suffices
+with room to spare (\lsrc{LocalTwo}{77}{207},
+\lsrc{LocalTwo}{110}{208}, \lsrc{LocalTwo}{145}{209}).
+In the inactive chart the displayed coordinate ratio is expressed
+using $1+z$ and $\xi z+r-\xi$ with a unit denominator.
+The same bounds therefore hold for that ratio. This proves the
+local assertion for every scalar multiple of the row
+(\lsrc{LocalInactive}{22}{210}, \lsrc{LocalFits}{119}{211},
+\lsrc{LocalGlobal}{39}{212}).
+
+\subsection{The common trace and its cutoff}
+For $X\ge9$ integral, write $T_X=(A_X,B_X,R_X,Q_X,C_X)$ for
+the trace profile. Set $f(u)=\lfloor u\rfloor-9\lfloor u/9\rfloor$
+on $u>0$ and $f_X=f{\bf1}_{(0,X]}$. Then
+\begin{align*}
+ B_X&=\int_1^X f(u)\frac{du}{u},&
+ R_X&=\int_1^X f(u)\frac{du}{u^2},&
+ Q_X&=\int_1^X f(u)^2\frac{du}{u^2},\\
+ C_X&=\int_1^X f(u)\sum_{j=1}^X\Lambda(j)f(u/j)\frac{du}{u^2}.
+\end{align*}
+Here $\Lambda$ is the von Mangoldt function. To describe $A_X$,
+let $\mathcal M g(s)=\int_0^\infty g(u)u^{-s-1}\,du$,
+$s=\tfrac12-2\pi it$ and
+$\kappa(s)=(\psi(s/2)-\log\pi)/2$, with $\psi$ the digamma
+function. Then
+\[
+ A_X=\Re\int_{\mathbb R}\frac{\kappa(s)+\kappa(1-s)}2
+                        |\mathcal M f_X(s)|^2\,dt .
+\]
+We need for each $\epsilon>0$ a cutoff satisfying
+\begin{equation}\label{ht:trace}
+ A_X+B_XR_X-C_X\le\epsilon .
+\end{equation}
+
+\begin{proof}[Proof of \eqref{ht:trace}]
+Put
+$g(u)=\log(\lfloor u\rfloor!)-9\log(\lfloor u/9\rfloor!)-u\log9$.
+The divisor sum for $\Lambda$ gives
+$C_X=B_X\log9+\int_1^X f(u)g(u)\,du/u^2$.
+Since $R_X\le\log9$ and $B_X\ge0$, the desired left side is bounded
+above by $A_X-\int_1^X f g\,du/u^2$.
+For example, to bound $R_X$, subtract the two floor integrals
+after dilating the second by $9$ and bound $\lfloor u\rfloor$
+by $u$ on $(X/9,X]$
+(\lsrc{TraceArithmetic}{52}{213}, \lsrc{TraceRank}{59}{214},
+\lsrc{TraceCut}{39}{215}).
+
+For $0<\Re s<1$ put $L(s)=(1-9^{1-s})/s$. The two Mellin
+transforms are $L(s)\zeta(s)$ and $-L(s)\zeta'(s)$, respectively.
+Indeed for $\Re s>1$ summing the jumps of the step functions gives
+these expressions before subtraction of the linear term from the
+second function. Subtracting $u\log9$ on $u>1$ subtracts
+$\log9/(s-1)$ from the transform. The resulting integral continues
+to $\Re s>0$ by the bound $|g(u)|\le10(1+\log u)$ for $u\ge9$.
+On the strip the subtraction on $0<u\le1$ cancels that correction.
+See \lsrc{TraceBounds}{48}{216}, \lsrc{TraceStrip}{53}{217}.
+Differentiate the functional equation for the completed zeta function
+and cross-multiply the two values at $s,1-s$. On the critical line
+the result is
+\[
+ \Re\bigl(\mathcal M g(s)\overline{\mathcal M f(s)}\bigr)=
+ \tfrac12(\kappa(s)+\kappa(1-s))|\mathcal M f(s)|^2 .
+\]
+This identity also holds at zeros, since the bilinear manipulation
+uses no division by $\zeta$ (\lsrc{TraceCritical}{66}{218},
+\lsrc{TraceStrip}{65}{219}). Under $u=e^{-x}$ the two transforms
+are Fourier transforms of $e^{x/2}f(e^{-x})$ and
+$e^{x/2}g(e^{-x})$, each in $L^1\cap L^2$. Plancherel identifies the
+full spectral integral with $\int_1^\infty fg\,du/u^2$
+(\lsrc{TraceFourier}{31}{220}, \lsrc{TraceIdentity}{50}{221}).
+
+There is a cutoff issue because the multiplier is unbounded.
+The approximation in \lsrc{TraceApprox}{68}{222} takes
+$X=j^8$ and bounds the difference between the full integral with
+$f_X$ and the integral for $f$ on $|t|\le j^{12}$ by $451584/j$.
+It separates the transform of the omitted tail on this band from
+the high frequency estimate for the step function
+(\lsrc{TraceLow}{52}{223}, \lsrc{TraceHigh}{46}{224}).
+As $j\to\infty$ the full integrand is integrable by the bilinear
+identity and Cauchy--Schwarz. Consequently the upper bound for the
+energy tends to zero. This proves the one-sided assertion
+(\lsrc{TraceLimit}{38}{225}, \lsrc{TraceProfile}{20}{226}).
+\end{proof}
+
+\subsection{Finite profiles over the cyclotomic extension}
+
+We give the finite comparison in the normalization of
+\lsrc{GeomPacket}{19}{227}. Fix $X$ as in \eqref{ht:trace} and use
+a tolerance $\eta=\epsilon/3$. Choose a positive integer $\rho$,
+then an odd prime $M$ unramified in $K$, with $M-1>2X$. Take
+$E=K(\zeta_M)$, $d=[E:F]$, $e=[E:\mathbb Q]=2d$,
+$D=\log|\operatorname{disc} E|/e$, $D_0=(\log12)/2$. We shall
+use even symmetric degrees $m=2\rho b$. Write
+\[
+ I_m=m(m+1)(m+2)/6,\quad
+ G_m=-\tfrac12\sum_{i=0}^m\log\binom mi,\quad
+ \delta=(D-D_0)Q_0/2 .
+\]
+The volume target in \lsrc{UpFrameData}{9}{228} is
+\begin{equation}\label{ht:target}
+ V_* =dI_m(V+\delta-(C+\delta)/2+R_0 U)
+       +e(m+1)m^2(C_X+ DQ_X/2).
+\end{equation}
+The notation here distinguishes the symmetric degree from the
+integer $N$.
+
+For clarity we record the finite estimates governing the choice
+of auxiliary rows. A profile $P=(A_P,B_P,R_P,Q_P,C_P)$ of a
+packet of order functions on the Galois labels records respectively
+the mean archimedean quadratic form divided by two, logarithmic
+moment, rank, square mass and directed contact plus the
+same-frequency inertia term (\lsrc{PricePacket}{29}{229}).
+The functions are taken on $[1,T]$ for an auxiliary $T>X$.
+Their rank and square mass are sums of the integrals of the
+order and its square against $du/u^2$.
+The combination needed for the argument is
+\[
+ {\cal E}(P)= A_P+ DQ_P/2+B_PR_P/e-C_P.
+\]
+For entry profiles $P_i$, exit profiles $F_j$ and entry allowances
+$\lambda_i$ define
+\[
+ R_*=\sum_i R_{P_i},\qquad
+ {\cal N}=\sum_i(\lambda_i-{\cal E}(P_i))+\sum_j{\cal E}(F_j).
+\]
+The indices here range over the finite rows of
+\lsrc{UpSheet}{43}{230}, allowing zero rows.
+
+\begin{lemma}\label{ht:choose}
+For a suitable choice of $\rho,M$, there is a positive integer $k$
+(an auxiliary parameter unrelated to the length of the block)
+such that for all sufficiently large $b$ one can choose the
+displays of \lsrc{UpSelect}{23}{231} and arbitrarily large
+$T>X$ with
+\begin{align}
+ R_*-\sum_j R_{F_j}&=e(m+1)m R_X, \label{ht:rank}\\
+ \sum_i Q_{P_i}-\sum_j Q_{F_j}
+   &=e(m+1)m^2 Q_X+d I_m Q_0/2,\label{ht:squares}\\
+ {\cal N}+\sum_i A_{P_i}-\sum_j A_{F_j}+(\log L)R_*
+   &\le e(m+1)m^2 A_X+\tfrac12 I_m d\mathcal A+
+           \epsilon e I_m. \label{ht:errors}
+\end{align}
+Here $L$ is the frame norm bound of \lsrc{UpOrdered}{31}{232}.
+\end{lemma}
+
+\begin{proof}
+The multiset of orders gives both equalities exactly. Take the cells
+$(1/(j+1),1/j]$, $1\le j<X$, splitting at $\beta$ when $j=3$
+and at $\alpha$ when $j=8$. The cell carries the trace value
+$\tau=j\bmod 9$. For each $g\in\operatorname{Gal}(E/F)$ there
+are two copies, with order $a'=A(t)$ on the selected copy
+and $a'=0$ on the other. On each cell the entries consist of
+the exits together with the symmetric orders
+\[
+ m\tau+a'(i-m/2),\qquad 0\le i\le m.
+\]
+They are nonnegative integers since $m$ is even and $a'\le2\tau$.
+The sum of the centred indices is zero and the sum of their
+squares is $I_m/2$. Multiplying by the cell widths and summing
+gives \eqref{ht:rank} and \eqref{ht:squares}
+(\lsrc{GeomBands}{17}{233}, \lsrc{GeomMoments}{54}{234},
+\lsrc{UpMoments}{50}{235}).
+
+Here are the estimates used in applying the finite construction
+lemmas in the source. They explain the order of choices and the
+size of the error in \eqref{ht:errors}. At each infinite place,
+conjugation pairs the $d$ embeddings over one base embedding
+without fixed points. The total of the $d$ single terms and
+$d/2$ pair terms is $d\mathcal A$. It has this value also on
+averaging over the places
+(\lsrc{GeomPairs}{80}{236}, \lsrc{GeomAverage}{38}{237}).
+Choose $\rho$ so that the pair charge divided by $16\rho^2$
+is at most $\eta$. With $\rho$ fixed impose on $M$ also
+\[
+ (1+4\rho[K:\mathbb Q])\,
+ \frac{120\cdot32^2\,|\{0,1\}\times\mathrm{Cell}(X)|\log X}
+      {M-1}\le\eta/3 .
+\]
+Zero-width half cells are included in $\mathrm{Cell}(X)$.
+The existence follows from decay in $\rho$ and then in $M$,
+as only finitely many primes ramify
+(\lsrc{ScalarCoreBudget}{33}{238}, \lsrc{ScalarScale}{10}{239},
+\lsrc{UpChoose}{21}{240}).
+
+Use the finite cluster estimate \lsrc{ShiftClusters}{24}{241}
+with scale bound $32$. In the notation of that estimate, for some
+$k>0$ and each $m\ge k$, $Z\le32m$, it supplies a $w>0$ with
+$2Z\le kw$, valid for every admissible board and every finite
+leaf count. For arbitrarily large $T$ it bounds the sum of
+$e$ times the line contribution and the edge contribution by
+$\eta e I_m$. For the split of this bound into thirds, let $c$ denote
+the fixed sum of the line bounds with multiplicities
+(\lsrc{ShiftTotal}{12}{242}). The core part of the line contribution
+is at most
+\[
+  (m+1)c(2Z+6kw^2),\qquad 2Z/k\le w\le 2Z/k+1 .
+\]
+After division by $I_m$, this is bounded by a constant times
+$c/k$ for $m\ge k$ since $Z\le32m$. Choose $k$ so that the
+quotient is at most $\eta/3$ (\lsrc{ShiftTotal}{19}{243},
+\lsrc{ShiftBudget}{7}{244}). For the difference between the
+line contribution and its core, use the signed sum in
+\lsrc{ShiftSchedule}{44}{245}. It is balanced in the sense of
+\lsrc{ShiftBalanced}{8}{246}, so \lsrc{ShiftBalanced}{47}{247}
+gives arbitrarily large $T$ on which this difference is at most
+$\eta I_m/3$. This step is applied to the whole sum to obtain
+a common $T$. The edge contribution is bounded by
+$e\eta I_m/3$ using the preceding tail bound and the facts that
+the fibre cardinalities sum to $e$ and are individually at most
+$2[K:\mathbb Q]$. These three estimates give
+\lsrc{ShiftBudget}{27}{248}.
+Take $b\ge k$ and $Z+1$ the least power of two greater than
+$16m$, so $16m\le Z\le32m$.
+Apply the board construction \lsrc{ScalarBuiltBoard}{158}{249}
+at this $Z$. Its mean core contribution is at most
+\[
+ e(m+1)m^2 A_X+I_m d\mathcal A/2+\eta e I_m .
+\]
+Together these are precisely the first two errors of
+\lsrc{UpSchedule}{22}{250}. In particular the board does
+not depend on finding a favourable value of $T$ first.
+
+The core and edge terms add up to the archimedean difference
+$\sum_i A_{P_i}-\sum_j A_{F_j}$, by evaluation on the actual
+complex embeddings. The line term times $e$ equals $\mathcal N$,
+since the sum over the different equals $D$
+(\lsrc{UpSheetArch}{24}{251}, \lsrc{UpSheet}{54}{252},
+\lsrc{PriceDifferent}{94}{253}). Finally $L\ge1$ eventually
+and $(\log L)/m\to0$ with the parameters before $b$ fixed.
+The rank estimate of \lsrc{UpGrowing}{29}{254} bounds
+$(\log L)R_*$ by the third $\eta e I_m$ for sufficiently large
+$b$. Its uniformity in the board and in $T$ is needed here.
+The three bounds combine as in \lsrc{UpPhysical}{21}{255},
+\lsrc{UpSheetBudget}{19}{256}, \lsrc{UpSheetArch}{42}{257}.
+\end{proof}
+
+\subsection{From the local integrals to the graph tests}\label{ht:requests}
+
+We now invoke the trial assertion proved in Section~\ref{sec:trial}.
+The following spells out the quantifiers at the point where it
+is used. Given the stable base data above, a finite set containing
+the denominator places of $q$, and any admissible choice of the
+extension, display and layout, fix the local data as follows.
+Use admissible leaf data for every entry, an integral row
+$(z_0,z_1)$ over $E$ with $z_0\ne0$ and $z_1=z_0q$, a compatible
+pair of local structures at each prime and a selection for each
+place as in \lsrc{ContactLocal}{30}{258}. The selections use the
+extended flags of the chosen labels. Fix any finite set $B$ of
+places containing the lifted denominator set, base support and
+both contact supports at cutoffs $X,T$. Then for every sufficiently
+large row index $\ell$ there exists a finite set $\mathcal V\supseteq B$
+on which the experiment of \lsrc{UpSeries}{20}{259} holds with
+rate \lsrc{UpLocalTests}{26}{260}. In particular the order of the
+quantifiers permits $\mathcal V$ to depend on $\ell$.
+This is the part of \lsrc{UpRequests}{23}{261} needed here.
+The experiment supplies a graph metric satisfying the specified flag
+bound. For every admissible integral graph presentation, every common
+test datum, every compatible arrangement of the leaf data and every
+positive tolerance, a trial exists.
+
+We give the passage to the target volume, so the normalization of
+the local rates can be checked separately. At $v\mid p$ the rate
+is integrated on $[1/p,1]$ and multiplied by $\mu_v$ for $E$.
+There are four contributions.
+\begin{enumerate}[leftmargin=*]
+\item The selected pivot rate takes the flag weight
+$x_p\log p/t$ at the variable $t$. Contributions with arguments
+$t/p^j$ are counted with Jacobian $p^{-j}$ for $0\le j\le3$.
+Further intervals do not meet $(\alpha,1]$, since $2^{-4}<\alpha$.
+Write
+\[
+ \Delta_p=\tfrac14\bigl(d\log|12|_p-
+                       \log|\operatorname{disc} E|_p\bigr).
+\]
+For the local family of \lsrc{ContactLocal}{63}{262} the
+integrated rate is $I_m(\mathrm{pivot}-\mathrm{cut}/2)$
+(\lsrc{ContactReal}{14}{263},
+\lsrc{ContactPacket}{27}{264}).
+The pivot is at least
+$dP(c_p,d_p,x_p)\log p+\Delta_p Q_0$.
+To see the two minima directly, use
+\lsrc{ContactMixed}{68}{265}. Write $c'=c_p\log p$,
+$d'=d_p\log p$. On one strip the two nonnegative size parameters
+$u',b'$ for a selected shifted jet satisfy
+$u'\le\exp(-c')$, $b'\le\exp(-d')$. At the rescaled frequency $t'$ put $x=x_p\log p/t'$ and
+$W'=\max(\exp(-x/2),u'\exp(x/2))$. The normalized values are
+\begin{align*}
+ -\log W'&\ge\min(x/2,c'-x/2),\\
+ -\log\max((W')^2,b')&\ge\min(x,d',2c'-x).
+\end{align*}
+This is where the derivative bound enters the second pivot.
+Integrate on each strip with its Jacobian and sum
+(\lsrc{ContactContinuous}{12}{266},
+\lsrc{ContactMixed}{31}{267}).
+The additional different term comes from the prices of the
+preceding lifts, ordered within a fibre
+(\lsrc{ContactGain}{39}{268}, \lsrc{ContactGain}{64}{269},
+\lsrc{ContactDisc}{20}{270}, \lsrc{ContactPacket}{33}{271}).
+
+The cut is at most $d C_p+\Delta_p Q_0$, where
+$C_2=(7/10)\log 2$, $C_3=(37/150)\log3$, and $C_p=0$ otherwise.
+Indeed the remaining cross integral is bounded by the contacts
+over the quadratic base, summed over its $d$ lifts
+(\lsrc{ContactCross}{51}{272}, \lsrc{ContactCombined}{66}{273}).
+With $O(h)=\int A(t)A(ht)\,dt$, the relevant bounds are
+$\tfrac12\log 2\,[O(2)+O(4)+O(8)]$ and $\tfrac12\log3\,O(3)$.
+For each pair of thresholds $a',b'\in\{\alpha,\beta\}$ the
+contribution is $\max(0,\min(1,1/h)-\max(a',b'/h))$.
+For $h=2,3,4,8$ the overlaps are respectively
+$113/100,37/75,13/50,1/100$. This gives exactly $C_2,C_3$
+(\lsrc{ContactFinite}{69}{274}, \lsrc{ContactFinite}{75}{275}).
+Summing $\Delta_p Q_0$ over primes gives $d\delta$.
+Thus this first contribution is bounded below by
+$d I_m(V+\delta-(C+\delta)/2)$
+(\lsrc{ContactReady}{16}{276}, \lsrc{UpFinite}{22}{277}).
+\item The common trace contact contributes
+$e(m+1)m^2(C_X+DQ_X/2)$. Here the scalar trace row has order
+$m f(u)$, hence its directed and inertia terms scale quadratically.
+The term is repeated $m+1$ times (\lsrc{PriceMean}{61}{278}).
+\item The excess contact integrates to
+$\sum_j C_{F_j}-\sum_i C_{P_i}$. The preceding two terms are
+joined to the first by \lsrc{PriceRate}{35}{279}
+and summed in \lsrc{PriceIntegral}{33}{280}. The required
+finite lists of levels and the existence of the leaf data follow
+from \lsrc{UpReady}{24}{281}.
+\item The contribution of the marked row is
+$d I_m R_0 U$. In fact, with $u_v=-\log\max(1,|q|_v)$ the
+integral of the folded function
+$\sum_{j=0}^3 p^{-j}A(t/p^j)u_v$ is $R_0u_v$.
+Summing commutes with extension of the field
+(\lsrc{PriceDelta}{26}{282}, \lsrc{PriceDelta}{60}{283}).
+\end{enumerate}
+The supports are finite. Applying \lsrc{UpNetVolume}{23}{284}
+gives the integral row, local selections and a single $B$ for which
+the total on \emph{every} finite superset is at least
+\[
+ V_*+\sum_j C_{F_j}-\sum_i C_{P_i}.
+\]
+Use these choices in the trial assertion. By
+\lsrc{UpSeries}{30}{285}, \lsrc{UpLocalTests}{36}{286}
+and \lsrc{UpRequests}{37}{287} this gives the eventual ordered
+tests of \lsrc{UpGraphCase}{58}{288} for the prescribed layout.
+In particular one can take a limit along the original sequence
+of row determinants (\lsrc{UpRoute}{53}{289}).
+
+
+\subsection{Two cancellations in the finite comparison}
+
+Fix an ordered test, and write $W=V_*+\sum_j C_{F_j}$.
+For each integral graph presentation and each $\gamma>0$, the
+test supplies a finite average of losses bounded above pointwise by
+a shift plus a fee. In the notation of \lsrc{GeomGraph}{41}{290},
+write $w'$ for its width, $p'$ for the average log scale and $c'$
+for the common old cost. Then
+\begin{align*}
+ \overline{\mathrm{shift}}&\le-(w'-p')R_*+\mathrm{blocks}+\gamma,\\
+ \overline{\mathrm{fee}}&\le w'R_*+\sum_i\lambda_i+c'+\gamma,\\
+ \overline{\mathrm{loss}}&\ge c'+p'R_*+W-\mathrm{flags}
+                   -\mathrm{det}-\sum_i C_{P_i}-\gamma .
+\end{align*}
+Adding the first two bounds and comparing with the third cancels
+$w',p',c'$. Letting $\gamma$ go to zero gives
+\[
+ W\le\mathrm{blocks}+\mathrm{flags}+\mathrm{det}
+         +\sum_i(\lambda_i+C_{P_i})
+ \qquad\text{\lsrc{GeomGraph}{49}{291}} .
+\]
+
+The second cancellation removes dependence on a common rescaling of
+the graph. For a Gram term $G$, scalar terms $G_j$, row coefficients
+$a_i$ and determinant datum $D_\ell$, the two varying terms are
+\begin{align*}
+ \mathrm{blocks}
+  &=mR_X\{e(m+1)mB_X-eG\}
+       +\sum_j R_{F_j}(B_{F_j}/e-G_j),\\
+ \mathrm{det}&=D_\ell-\sum_i R_{P_i}a_i .
+\end{align*}
+Replacing $G,G_j,a_i$ by $G+(m+1)y,G_j+y,a_i-y$ leaves
+the sum unchanged by \eqref{ht:rank}.
+
+To explain why integral tests suffice, let $\mathcal R$ be the
+row matrix at the current $\ell$ and let $Q$ denote the desired
+positive definite form at an embedding. The frame bound gives
+$Q-(\mathcal R/L)^*(\mathcal R/L)\succeq0$
+(\lsrc{ScalarFrameInstall}{94}{292}). For a large integer $h'$
+choose positive denominator multipliers $n_i$ with
+$n_i/h'\to\exp(B_{P_i}/e)/L$, along multiples clearing
+$\mathcal R_i$. Put $R_i'=\exp(-B_{P_i}/e)n_i\mathcal R_i$.
+Approximate a square root of the positive semidefinite difference
+at all infinite places by $A'/h'$ with $A'$ integral. This is
+possible by rounding in a fixed lattice, since $E$ is totally
+complex and we take one representative of each conjugate pair.
+Thus $((2\,\mathrm{Id}+(A')^*A'+(R')^*R')/(h')^2)$ tends to
+$Q$. After the common rescaling the Gram term tends to $G_m$,
+the scalar terms to zero, the coefficients to $B_{P_i}/e-\log L$
+and the flag term to $e I_m S$
+(\lsrc{GeomRealize}{56}{293}, \lsrc{GeomScale}{19}{294},
+\lsrc{GeomComparison}{47}{295}).
+All these limits are taken for fixed $\ell$.
+
+Finally $D_\ell$ tends to a leading sum $D_*$ as $\ell\to\infty$.
+The internal row corrections form a finite sum tending to zero
+(\lsrc{ScalarFrameMain}{527}{296}, \lsrc{ScalarFrameMain}{543}{297}).
+For a cell of trace $\tau$ and order $a'$ the summand before
+multiplication by its width is
+\[
+ \sum_{i=0}^m \bigl(m\tau+a'(i-m/2)\bigr)
+ \left[(2i-m)(H+U)-\tfrac12\log\binom mi\right].
+\]
+The binomial term is symmetric, and
+$\sum_i(i-m/2)(2i-m)=I_m$. Hence the sum over the two copies of
+the cells and all $d$ labels gives
+\[
+ D_* = e\,mR_X G_m + I_m d R_0(H+U)
+ \qquad\text{\lsrc{GeomMoments}{67}{298}}.
+\]
+The preceding two limits yield the estimate
+\begin{align*}
+ W &\le mR_X(e(m+1)mB_X-eG_m)
+       +\sum_j B_{F_j}R_{F_j}/e + e I_m S\\
+   &\quad +\sum_i(C_{P_i}-B_{P_i}R_{P_i}/e+\lambda_i)
+        +D_*+(\log L)R_* .
+\end{align*}
+This is the comparison used by \lsrc{UpGraphCase}{23}{299}.
+Substituting $D_*$ removes $G_m$.
+Bring the exit contacts to the right and use the definition of
+$\mathcal N$. The remaining profile terms, including $(\log L)R_*$,
+become
+\[
+ \mathcal N+\sum_i A_{P_i}-\sum_j A_{F_j}+(\log L)R_*
+       +\frac{D}{2}\left(\sum_i Q_{P_i}-\sum_j Q_{F_j}\right).
+\]
+Apply \eqref{ht:squares} and \eqref{ht:errors}. On inserting
+\eqref{ht:target}, the terms with $U$ and $D Q_X$ cancel.
+The term $DdI_m Q_0/4$ combines with $\delta$ to leave only $D_0$.
+Specifically, for $W_X=A_X+B_XR_X-C_X$ we obtain
+\begin{align*}
+ dI_m(V-C/2-D_0 Q_0/4-2S)
+ &\le dI_m R_0H+\tfrac12 d I_m\mathcal A\\
+ &\quad+e(m+1)m^2 W_X+\epsilon e I_m .
+\end{align*}
+See \lsrc{UpFrameData}{17}{300}, \lsrc{ScalarPacket}{44}{301},
+\lsrc{GeomPacket}{45}{302} and \lsrc{UpGraphCase}{96}{303}.
+The formal descent keeps the factor $[E:K]$ in the degree, the
+marked sum and the archimedean terms, while $V,S,C$ have already
+been averaged (\lsrc{UpTower}{50}{304},
+\lsrc{GeomEnlarge}{21}{305},
+\lsrc{GeomFiltered}{38}{306}).
+Since $(m+1)m^2<6I_m$ and $e=2d$, division gives an error at most
+$14\epsilon$ independently of $d,m$. This proves
+\eqref{ht:master} by \eqref{ht:trace} and arbitrariness of
+$\epsilon$, without requiring the field or the symmetric degree
+to remain fixed
+(\lsrc{ScalarTransfer}{91}{307},
+\lsrc{LocalGlobal}{62}{308}, \lsrc{TraceProfile}{29}{309}).
+
+\subsection{Evaluation and the nine bounds}
+For completeness write $f_0(x)=x\log x$, $f_0(0)=0$ and let
+$\mathcal B=\{(\alpha,\beta,1),(\beta,1,2)\}$. With
+$\gamma_{\rm E}$ the Euler constant, put
+\begin{align*}
+ L(a,b,j)&=\frac{j^2}2\bigl(f_0(b)-f_0(a)-f_0(b-a)
+                -(b-a)(\gamma_{\rm E}+\log(2\pi))\bigr),\\
+ M(a,b,j;c,d,l)&=\frac{jl}4\bigl(f_0(b+d)-f_0(b+c)
+                              -f_0(a+d)+f_0(a+c)\bigr).
+\end{align*}
+The archimedean evaluation is
+\[
+ \mathcal A=\sum_{B'\in\mathcal B}L(B')+
+       \sum_{B',B''\in\mathcal B}M(B';B'')
+       -f_0(1-\alpha)+f_0(\beta-\alpha)+f_0(1-\beta).
+\]
+The double sum is ordered. To obtain its summand integrate
+$1/(t+u)$ over the two intervals. For the adjacent terms integrate
+$1/(u-t)$ on $(\alpha,\beta)\times(\beta,1)$.
+The shared endpoint contributes $f_0(0)$, since the primitive of
+$\log x$ is $f_0(x)-x$. The same diagonal computation with
+the interval below each band gives its entropy term in $L$.
+This is \lsrc{ContactArch}{77}{310}.
+In the notation of \lsrc{Erdos137/MixedCosts}{66}{311},
+\[
+ \mathcal K_0=\mathcal A+C+(\log12)Q_0/4.
+\]
+Thus \eqref{ht:master} reads $V-2S\le R_0 H+\mathcal K_0/2$.
+
+For $m_p\ge2$ write $x_p=w c_p$. Use
+$(w,s)=(1/4,2/3)$ when $p\ge5$ and $m_p\ge3$,
+and $(11/50,1/2)$ otherwise. In either case $d_p\ge s c_p$,
+$\alpha\le w\le\beta$, $\beta\le w/s\le1$ and
+$w\le(2-s)\beta$. Split the first integral defining $P$ at $w$.
+For the second integral, $2c_p-x_p/t\ge s c_p$ throughout.
+Integrate the lower bound $s c_p$ up to $w/s$ and $x_p/t$
+thereafter. It follows that
+\[
+ \frac{100}{79}(P(c_p,d_p,x_p)-x_p\log2)\ge c_p\,D(w,s),
+\]
+where
+\[
+ D(w,s)=\frac{100}{79}\left\{
+ s(w/s-\beta)-w\log(w/s)+w-\alpha+
+ \frac w2\log\frac{\alpha\beta}{w^2}-w\log2\right\}.
+\]
+For inactive primes $P(0,d,0)=(7/10)d$.
+These are \lsrc{Erdos137/MixedIntegral}{106}{312} and
+\lsrc{Erdos137/MixedIntegral}{113}{313}.
+Set $Y=D(11/50,1/2)$, $Z'=D(1/4,2/3)$ and
+\[
+ l_y(j)=
+ \begin{cases}70/79&j=0,\\ y+35/79&j=1,\\y&j\ge2.\end{cases}
+\]
+For $2,3$ this subtracts respectively the inactive loss, the
+loss plus a missing centre unit, or one unit of proximity.
+Summing with weights $\log p$ and applying \eqref{ht:master}
+and the bound on $2H$ gives
+\begin{align*}
+ (Y-1/6)\log N+(Z'-Y)J_N
+ &\le K_0+l_Y(m_2)\log2+l_Y(m_3)\log3,\\
+ K_0&=\mathcal K_0/R_0+(\log2)/6+0.00009 .
+\end{align*}
+See \lsrc{Erdos137/MixedRestricted}{16}{314},
+\lsrc{Erdos137/MixedRestricted}{61}{315} and
+\lsrc{Erdos137/MixedRestricted}{99}{316}.
+
+The rational enclosures used here are
+\[
+ 0.209576\le Y\le0.209577,\qquad
+ Z'\ge0.231600,\qquad K_0\le0.40664 .
+\]
+For the logarithms reduce each positive rational by powers of two
+to $1\le x\le2$. With $y=(x-1)/(x+1)$ use
+$2\sum_{j=0}^6 y^{2j+1}/(2j+1)$ and add at most
+$2y^{15}/(15(1-y^2))$. For the upper bound on $K_0$ use
+$\gamma_{\rm E}+\log(2\pi)\ge2.415$
+(\lsrc{Erdos137/LogCert}{67}{124}, \lsrc{Erdos137/SmallCost}{72}{125},
+\lsrc{Erdos137/HeightCoeffs}{192}{317},
+\lsrc{Erdos137/HeightCoeffs}{197}{318},
+\lsrc{Erdos137/HeightCoeffs}{202}{319}).
+One has $Y-1/6\ge0.042909$ and $Z'-Y\ge0.042909/2$.
+For $0\le i,j\le2$, substitution of the three values of $l$ gives
+\[
+ 0.40664+l_{0.209577}(i)\log2+l_{0.209577}(j)\log3
+ \le (0.042909/10)B_{ij}\log2 .
+\]
+These nine comparisons imply \eqref{ht:budget} and complete the
+proof of Proposition~\ref{ht:prop}
+(\lsrc{Erdos137/HeightCoeffs}{227}{320},
+\lsrc{Erdos137/HeightCoeffs}{236}{321},
+\lsrc{GeomPoint}{106}{322}).
+
+
+
+\section{Construction of the simultaneous trials}\label{sec:trial}
+We now discharge the hypothesis of Proposition~\ref{ht:prop}. This is
+where the order of choices in the proof matters most. One must exhibit
+a single family of tests with three different estimates. Choosing the
+tests separately after inspecting each estimate would not give the
+comparison in Section~\ref{ht:requests}.
+
+\subsection{What a trial has to achieve}
+Fix the data in Section~\ref{ht:requests}. We use $m$ for the even
+symmetric degree, $e=[E:\mathbb Q]$, $J$ for the finite index set of
+the layout and $o$ for its ordering. Write $P_i,F_j$ for the entry and
+exit profiles, respectively, $D$ for the common trace profile, and
+$\mathcal R=\sum_i R(P_i)$. For this section the labels $B,C,R$ of a
+profile denote three of the five components in \lsrc{ScalarPacket}{11}{323}. The rank balance is
+\[
+ \mathcal R=e(m+1)mR(D)+\sum_j R(F_j).
+\]
+Use the graph scale $s$ of the scheduled metric. On
+$\{*\}\sqcup J$ put
+\begin{align*}
+ \beta_*(x)&=(m+1)ex+e s.G-e(m+1)m B(D),& d_*&=m R(D),\\
+ \beta_j(x)&=ex+e s.G_j-B(F_j),&d_j&=R(F_j)/e .
+\end{align*}
+Here $s.G_j$ is the scalar contribution at $j$. Put
+$\Pi(x,h)=\sum_i h_i \beta_i(x)$. In particular
+\[
+ \Pi(x,h-d)-\Pi(x,h)=-x\mathcal R-\sum_i d_i \beta_i(0).
+\]
+This follows by expansion, with the rank balance used just for the
+coefficient of $x$. See \lsrc{UpPredict}{12}{324},
+\lsrc{UpPredict}{16}{325} and \lsrc{UpPredict}{25}{326}.
+
+Fix the common test system and an arrangement for the given leaves.
+For an accuracy $\eta>0$ we need $k'+1$ readings, indexed by
+$j=0,\ldots,k'$, with common width $W$, individual lengths $L_j$,
+past lengths $O$ and a common vector $h$. Write $\langle\ \rangle$
+for the uniform mean over $j$. Each reading must supply the tests for
+the fixed system. Write $c_j,f_j,\lambda_j$ for its change, fee and
+loss. If $\mathcal A(O)$ denotes the past contribution,
+$\mathcal M(W,O)$ the cost of all markers, $\Gamma$ the local total,
+$\Phi=s.\mathrm{flags}$ and $\mathcal D$ the graph determinant term,
+the three requirements in \lsrc{UpMeasured}{37}{327} are precisely
+\begin{align}
+ \langle c_j\rangle &\le
+ \langle\Pi(W-L_j,h-d)-\Pi(W-L_j,h)\rangle+\eta,\label{tr:c}\\
+ \langle f_j\rangle &\le \mathcal M(W,O)+\eta,\label{tr:f}\\
+ \langle\lambda_j\rangle &\ge
+ \langle\mathcal A(O)+L_j\mathcal R\rangle+
+ \Gamma-\Phi-\mathcal D-\eta.\label{tr:l}
+\end{align}
+The point of retaining $L_j$ in both estimates is that its contributions
+cancel in the graph comparison.
+
+\begin{proposition}\label{tr:route}
+For every display and layout in \lsrc{UpRoute}{16}{164}, and all
+local choices in \lsrc{UpRequests}{23}{261}, the experiment specified
+in Section~\ref{ht:requests} exists. In particular one may obtain
+\eqref{tr:c}--\eqref{tr:l} for the same readings, for every positive
+$\eta$, after any admissible choice of integral graph presentation.
+\end{proposition}
+
+\paragraph{The local data and their supports.}
+The eventual row threshold in \lsrc{UpChebPriceStages}{31}{328}
+is taken for the leaves before choosing the presentation, system,
+arrangement, accuracy and enlarged support.
+Use the layout ordering to schedule the split block form. The resulting
+metric has the required flag and degree bounds by
+\lsrc{UpSequence}{35}{329}. For each row $i$ clear denominators
+by a positive integer $d_i'$ and allow an arbitrary integral matrix
+on the coordinate set, as in \lsrc{UpChebExperiment}{42}{330}.
+The scale $s$ is computed on the raw graph using $B(P_i)/e$ and those
+denominators. The proof must work for every such matrix and set of
+denominators.
+
+Apply \lsrc{PriceExtension}{73}{331} to the chosen line and local
+pairs. This gives a finite extension $\mathcal V$ of the required set
+and the local data for the comparison. For the row in question adjoin
+the supports of the multipliers and the places where any $d_i'$ is
+a nonunit. These are finite since each $d_i'$ is nonzero. Enlarge this
+last union to a finite set $\mathcal T$ closed under passage to the
+places over its rational primes. It is important that $\mathcal T$ can
+depend on the presentation, even though $\mathcal V$ in the request
+must already work for every presentation. The extension estimate,
+determinant identity and local flag sum give
+\begin{equation}\label{tr:v}
+ \Gamma\le\sum_{\mathcal T}\mu_v V_v,\qquad
+ \mathcal D=\sum_{\mathcal T}\mu_v D_v,\qquad
+ \Phi=\sum_{\mathcal T}\mu_v B_v.
+\end{equation}
+Here $V_v$ is the extended local value, $D_v$ the determinant term,
+$B_v$ the local flag contribution of the scheduled graph and $\mu_v$
+the place weight. The last identity is
+\lsrc{UpChebMetricFlags}{104}{332}. For every $\epsilon>0$ the local
+comparison on $\mathcal T$ can be made at $V_v-D_v-\epsilon$.
+Indeed the selected lifted prism and the fitted row give
+\lsrc{PriceActualBatch}{30}{333}. The leaf evaluation at
+$0<u<1$ vanishes and the cut values agree with the observations on
+the positive range as required in
+\lsrc{UpChebPriceStages}{61}{334}. This also specifies the
+support enlargement in \eqref{tr:v}.
+
+\subsection{A sufficient family of finite tests}
+Write $s_{\mathcal T}=\sum_{v\in\mathcal T}\mu_v$.
+The local estimate used above has a second approximation error.
+Choose both local errors equal to
+\[
+ \epsilon=\frac{\xi}{s_{\mathcal T}+1},\qquad \xi=\eta/6 .
+\]
+Thus $s_{\mathcal T}\epsilon\le\xi$ and
+$2s_{\mathcal T}\epsilon+3\xi\le\eta$. This is the error allocation of
+\lsrc{UpChebPriceGraph}{62}{335}.
+
+Here is the precise order of the remaining construction
+(\lsrc{UpChebPriceGraph}{52}{336},
+\lsrc{UpChebPriceMaster}{54}{337}). Fix a radius and a budget constant.
+For arbitrary $\xi,\epsilon'>0$ and a required separation $w\ge1$
+choose an upper bound $R$. For every integer step $l\ge0$ there must
+be a width parameter $y$ and arbitrarily large integers $G$ for which
+the following data exist.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+\item A finite list of old bands $I_i$ with part labels, such that
+$\sum_i |I_i|+\#\{i\}(\log T+3)\le G^{80}$, in logarithmic length.
+For this same list one must be able to take arbitrarily large
+real times $\theta$.
+\item At those times, one common set of signals with multiplier
+$\kappa>0$, scale $s_*>0$ and the width bounds for $y$.
+There must be stages indexed by $0\le j\le \tau$, each with a
+nonzero integer prefix $b_j$, $L_j=\log b_j$ and a common ordered
+height vector $h$. Each stage must realize the prescribed local data
+and old bands and satisfy the size budget.
+\item The prefixes must be units off $\mathcal T$ and satisfy
+$b_j P^l\mid b_{j+a'}$, with $P$ the rational prime support product
+of $\mathcal T$ and $a'$ a common positive shift. Prefixes are
+defined beyond the last stage. The reserve tests must have the same
+local gaps as the stages and their weighted mean gap must be at most
+$\xi$.
+\item The local quantity called the cold term in the formalization,
+averaged over $j$ at each $v\in\mathcal T$, must be at most
+$B_v+\epsilon'$. The mean change must satisfy \eqref{tr:c}.
+Every auxiliary fee, multiplied by $\kappa$, must be at most
+$\eta s_*/4$.
+\end{enumerate}
+In this construction both constants in the first sentence are $1$,
+$y=100$, $\tau=G^2$, $a'=1$, and $b_j=P^{jl}$
+(\lsrc{UpChebPriceCommon}{284}{338}).
+We give the construction first and then the deduction of
+\eqref{tr:l} and \eqref{tr:f}.
+
+\paragraph{Choice of heights and errors.}
+Injectivity of the ordering, independence of the live rows at every
+level, the exact identity for the pure determinant term and positivity
+of the weak bounds are collected in
+\lsrc{UpFinalCloseQuant}{53}{339}. Their simultaneous use is
+justified in \lsrc{UpFinalCloseQuant}{337}{340}.
+With $w_v$ the flag weight take
+\[
+ c=w+\sum_{v\in\mathcal T}(m/2)w_v+\sum_i |d_i|.
+\]
+This dominates the requested separation, all local shifts and all
+discounts. The ordered heights and $R$ furnished by
+\lsrc{UpFinalCloseLinear}{170}{341} meet the spacing
+conditions at $c,w,1$. Indeed, with $C_o=\sum_i o(i)$ take
+$h_i=3c(C_o+1-o(i))$ and $R=3c(C_o+2)$ by
+\lsrc{UpChebPriceCommon}{38}{342}. This leaves a margin of $3c$
+at each end and a decrease of at least $3c$ whenever the order
+strictly increases. In particular $R$ is fixed before $l$.
+
+Let $n$ be the size of the disjoint union of the graph indices and
+the coordinate indices, as in \lsrc{UpFinalPlanGrid}{163}{343}. This is
+a fixed rank at this point in the proof. Set
+\[
+ u=\tfrac14\min(\epsilon'/4,\eta/2),\quad
+ E_G=\exp(-(\log G)^2),\quad
+ A_G=2\{2u+2N_{\rm edge}(4E_G G^{300})\}.
+\]
+Here $N_{\rm edge}$ is the edge count for the fixed arrangement.
+For $D_0$ above a fixed threshold and $G$ sufficiently large we have
+\begin{align}
+ A_G+\tfrac12 n R e\log(1+\exp(-2D_0))&\le\epsilon',
+ &A_G&\le\eta,\label{tr:error}\\
+ 2nRe/G&\le u,
+ &2s_{\mathcal T}G/(G^2+1)+\xi/2&\le\xi .\notag
+\end{align}
+Here $e$ is the degree of $E$.
+Indeed the logarithmic correction is the mass error in
+\lsrc{UpChebMetricExtend}{184}{344}, which tends to zero uniformly
+above the threshold. The edge error tends to zero since
+$300\log G-(\log G)^2\to-\infty$. Also
+$\log b_j\le G^2l\log P\le G^{40}$ for all required $j$ once $G$ is
+large. These estimates and the eventual cardinality bound for the
+mesh times the parts are exactly the simultaneous conditions of
+\lsrc{UpFinalBridgeRates}{49}{345} and
+\lsrc{UpFinalBridgeRates}{63}{346}. We shall take $G=g^8$.
+Any finite intersection of these eventual requirements still holds
+for all sufficiently large $g$.
+
+\subsection{Simultaneous placement of the bands}
+The grid does two jobs. Its ordinary periods approximate a list of
+specified logarithmic phases. A separate period keeps the realized
+intervals disjoint. For $k_1=|J|+1$ the target logarithms for the
+ordinary primes and for the separate prime are respectively
+\[
+ u_i=(i+1)(\log G)^8\quad(0\le i<k_1),\qquad u_*=G^6 .
+\]
+An eligible prime $p$ admits a place of $E$ above $p$, unramified of
+residue degree one, prime to the discriminant and generated by an
+algebraic integer $\alpha$ satisfying
+$|\sigma\alpha|\le \exp(C_0)p^{1/e}$ at every embedding.
+The prime supply estimate \lsrc{UpChebRealMass}{57}{347} gives
+at least $c_0\exp(u)/(u+1)$ choices in
+$(\exp u,2\exp u]$ for large $u$ with fixed positive $C_0,c_0$.
+
+We use the simultaneous placement theorem
+\lsrc{UpChebRealSync}{78}{348} with exponent two. Its uniformity in
+the excluded prime is essential. The stock bound and the assignment
+lemma \lsrc{UpChebRealSync}{27}{349},
+\lsrc{UpChebRealSync}{45}{350} give a constant $b_0$ such that,
+for all sufficiently large $G$, after excluding any one prescribed
+prime we can take eligible $p_i$ with $u_i<\log p_i<u_i+1$
+(including $*$), so that for every vector $(x_i)$ there is a $t'$ with
+\[
+ 0\le t'\le \exp(b_0(\log G)^2),\qquad
+ \operatorname{dist}(t'-x_i,(\log p_i)\mathbb Z)\le E_G^2
+ \quad\text{for every }i .
+\]
+Indeed the target range follows from
+\lsrc{UpChebRealPeriod}{13}{351}, giving
+\lsrc{UpChebRealPeriod}{47}{352}. The lower ends tend to infinity,
+so we can also require $p_i>P$. This is the application of
+\lsrc{UpFinalCloseLinear}{211}{353}. Translation of the targets
+allows the search interval for $t'$ to start anywhere
+(\lsrc{UpChebRealPhase}{16}{354}).
+
+There are $G$ groups, each with $M'$ candidate and $F'$ additional
+positions. A candidate has logarithmic width $\log T$ and the other
+widths are positive and at most $G/2$. We use $G(M'+F')\le G^4$
+and $\log T\le G/2$. The circle of length $\log p_*$ has enough
+room since, for $G\ge4$,
+\[
+ G(M'+F')\,2(G/2+2)\le G^6\le\log p_* .
+\]
+In particular the assigned centres, allowing unit phase error, separate
+the bands of these widths modulo the extra period. The precise
+separation argument is \lsrc{UpChebRealCircles}{12}{355},
+\lsrc{UpJetGridHeight}{19}{356}. Reducing into one fundamental
+interval, the bands have lower endpoints $p_*^{-s_i}\exp x_i$ for
+integer shifts $s_i\ge0$, with the prescribed ratios of endpoints.
+The same choice of $x_i$ realizes the ordinary phases for both kinds
+of positions.
+
+\paragraph{Keeping the past fixed.}
+The required inequalities on $x_i$ also include conditions which hold
+for all sufficiently large $-x_i$ once the coordinates $x_j$, $j>i$,
+are fixed. One can impose all of them by choosing the coordinates
+backwards. In particular one can require any fixed minimum separation.
+Now suppose every such grid has a good position, with one of finitely
+many auxiliary labels, and that goodness at position $i$ depends only
+on the later coordinates, the label and $\theta=-x_i$. For some fixed
+position, fixed later coordinates and fixed label, goodness must occur
+for arbitrarily large $\theta$. Otherwise, once the later coordinates
+are fixed, failure for all the labels is another eventual condition
+at that position. Adding it to the backwards construction contradicts
+the existence of a good position. This proves the selection step of
+\lsrc{UpJetGridLate}{66}{357} and
+\lsrc{UpJetGridChoice}{20}{358}. It is stronger than taking a
+subsequence with the position constant, since the later coordinates
+are real and need not belong to a finite set.
+
+\subsection{A single choice for all matrix tests}
+We describe the finite selection used at each grid. This is the main
+quantifier issue in the construction. We must select a position before
+testing against any of the matrices that give the local flag bounds.
+The construction uses the packet selection and polar comparison lemmas
+of the formal development. We state the estimates we use explicitly.
+
+\paragraph{Parameters.}
+Enlarge $\mathcal T$ to a closed set $\mathcal T'$ with support
+divisible by $P$ and at least two
+(\lsrc{UpFinalPlanSetup}{87}{359}).
+Keep the prefixes on $\mathcal T$. In particular this enlargement
+does not alter the unit conditions for $b_j$.
+The index alphabet has size $4n$. Its first half is split into a main
+and a reserve copy of size $n$ each. The other half consists of $2n$
+blank positions. The map to the ordinary phase indices is
+\lsrc{UpFinalPlanGrid}{173}{360}. For each part and Galois element
+use \lsrc{UpFinalPlanGrid}{442}{361} on its vector of required
+volumes. The same allocation constants work for all the vectors
+because the mesh and these index sets are finite and each volume is
+between zero and their common maximum. This fixes the auxiliary
+positions as well as the data for every candidate.
+
+More precisely, apply \lsrc{UpFinalJointSetup}{31}{362}
+with initial exponent zero, step $l$, reserve shift one and
+$\tau(G)=G^2\le G^{38}$. The hypotheses are $X\ge2$, $T>1$,
+$Z+1=2^z$, the positive prime constant $C_0$, nonnegative $R$,
+and requested error $u>0$. Use any numbering of the $n$ indices.
+The conclusion holds for all sufficiently large $g$ with $G=g^8$,
+with one excluded prime allowed to depend on $g$. Choosing the
+periods as above therefore supplies the setup
+\lsrc{UpFinalJointParams}{41}{363}. In particular the exclusion
+is made before the prime tuple is supplied. The construction fixes
+a rounded discount $D_0$ above the threshold of \eqref{tr:error}.
+The scale choices in \lsrc{UpFinalDirectScale}{47}{364} and
+\lsrc{UpFinalDirectScale}{60}{365} control the end errors and
+secants at these same eighth powers.
+
+\paragraph{Selection of the coordinate and the position.}
+Use the parameter $G$ for the number of coordinates of a word and
+$G^2$ alternatives at one coordinate. The tests at the prefixes share
+the same packet construction. A packet records the test on a
+word, the normalization, and the cost of its shifted versions.
+The lower selection estimate is
+\lsrc{UpFinalPlanBounds}{4417}{366}.
+In its notation take the initial and endpoint allowances $G^{-5}$
+and the step allowance $G^{-10}$. At the empty history the centred
+error at half the top height is at least $-G^{-5}$. At both ends
+of the height range it is at most $G^{-5}$ for every filled initial
+segment. The corresponding coordinate estimates are
+\lsrc{UpFinalJointMid}{48}{367},
+\lsrc{UpFinalJointMid}{115}{368},
+\lsrc{UpFinalJointMid}{143}{369} and
+\lsrc{UpFinalJointMid}{275}{370}. In the application of the
+selection estimate the sum over words is normalized by the interval
+mass times $(4n)^G\lceil\exp((\log G)^2)\rceil$.
+The grid parameters ensure that the cumulative remainder for the two
+ends is strictly less than $G$ times the selection allowance
+$\eta_s$. The conclusion is a coordinate $p$ and a valid state at
+$p$ such that every allowed continuation with initial slack $\nu$ and
+increment vector $\Delta$ satisfies
+\[
+ \langle\Delta_j\rangle\le 4n(\eta_s+G^{-10})+\nu .
+\]
+Only after choosing this state do we split its tests.
+
+Fixing all coordinates except $p$ identifies the words with the
+product of the set of remaining words and the disjoint union of two
+sets of size $2n$ (\lsrc{UpTensorSplitLane}{13}{371}).
+In the left half separate the main and reserve coordinates. Identify
+the reserve and blank data across the alternatives, and transport
+the main data by the isomorphism of their underlying spaces.
+The left test then pairs the main test with the sum of a fixed
+reserve test and its prefix modification. The right test is blank
+and independent of the alternative. The equalities, including the
+coordinate outputs after transport, are recorded in
+\lsrc{UpFinalJointData}{84}{372}. They allow all comparisons
+below to use a single reference for the right test.
+
+For clarity, the uniform gain estimate in this step has the following
+form. Let $L$ be an invertible integral $2n$ by $2n$ matrix with
+integral inverse and $|\sigma L_{ij}|\le\exp((2G)^2)$ for every
+embedding. For the selection height $H_s=\max(1,R)$ take
+$H_s\ge h'_1\ge\cdots\ge h'_{2n}\ge0$.
+Use the joint archimedean sizes with factor $\exp(-D_0)$.
+Write $g_{ij}(L)$ for the offset at $b_j$ plus the sum over embeddings
+of the logarithmic row lengths in the corresponding standard frame.
+Write $J_i(L)$ for the sum of the pivot sums of the transported orders
+over Galois elements and mesh cells, each weighted by its band length
+(\lsrc{UpPolarDualBill}{15}{373},
+\lsrc{UpChebMetricSelected}{25}{374}). With $\mathcal G_{ij}$ denoting
+the gain at alternative $i$ and prefix $j$ in the split test, one index
+$i_*$ works for every $L,h'$ in these ranges. In fact
+\begin{equation}\label{tr:gain}
+ \left|\left\langle\sum_{i=1}^{2n}h'_i
+  \bigl(g_{ij}(L)-J_i(L)\bigr)\right\rangle
+  -\langle\mathcal G_{i_*j}(L,h')\rangle\right|\le u .
+\end{equation}
+Here the linear expression uses \lsrc{UpPolarTotals}{9}{375}.
+
+To see the precision needed, put
+$\xi_s=u/(12(2n+2))$ and $\eta_s=\xi_s/(16n)$.
+For large $G$ the preceding continuation estimate with $\nu=0$
+is at most $\xi_s/2$. The comparison for a subslice uses the
+following elementary fact. If $A>0$ and $\phi$ is convex on $[-A,A]$,
+$\phi(0)=0$ and $|\phi(\pm A)|\le K$, then
+$|\phi(z)|\le zK/A$ for $0\le z\le A$.
+The upper bound uses the chord from $0$ to $A$. For the lower bound
+write $0$ as a convex combination of $-A$ and $z$.
+This two-sided estimate \lsrc{UpFinalJointCore}{660}{376}
+is used in \lsrc{UpFinalJointVary}{451}{377}.
+The relevant right comparisons are at $H_s$ and
+$(H_s/2)(1+G^{-2})$, the left comparison at $H_s/2$.
+With the uniform coordinate bounds
+\lsrc{UpFinalJointVary}{70}{378} and the subslice
+variation \lsrc{UpFinalJointVary}{164}{379}, the left and
+shorter right errors are at most $\xi_s/2$ and the full right error
+at most $\xi_s$. The polar selection lemma
+\lsrc{UpFinalFillMenu}{2216}{380} now bounds the error
+on the entire ordered box by $2(2n+2)\cdot6\xi_s=u$.
+The simultaneous specialization, including the common data,
+the field and size constraints, and the prefix outputs, is
+\lsrc{UpFinalJointPick}{25}{381}.
+A different $i_*$ for each matrix would give no common family
+for the finite places.
+
+\subsection{Fees, shifts and the two estimates on the chosen tests}
+At each position choose a budget depending on the later coordinates
+only. Write $\mathcal F_i$ for the bound for live tests, $\mathcal F_i^0$ for the
+bound for a blank test, $r_0$ for the upper bound $(4n)^G$ on the number of remaining words
+obtained by allowing all words (\lsrc{UpFinalSheetPartLiveFee}{73}{382}),
+and $r_1$ for the number of side indices in
+\lsrc{UpFinalSheetPartLate}{90}{383}. Take
+\[
+ A_i=\max\{\mathcal F_i+r_0 r_1 \mathcal F_i^0,\ r_0 n \mathcal F_i^0\},\qquad
+ b_*=\min\{\xi/2,\eta/4\}\lceil\exp((\log G)^2)\rceil\,\omega ,
+\]
+where $\omega>0$ is the mass of the common interval.
+Fix the later coordinates. For sufficiently negative $x_i$ we have
+$\exp(x_i)\max(A_i,0)\le b_*$. Impose this condition
+simultaneously at every position. The two alternatives in the maximum
+pay for the auxiliary tests and the reserve respectively. At the
+chosen position $\kappa=\exp(x_i)$ and
+$s_*\ge\lceil\exp((\log G)^2)\rceil\omega$. The estimates are
+\[
+ \kappa\,\mathrm{fee}_{\rm res}\le \xi s_*/2,\qquad
+ \kappa\,\mathrm{fee}_{{\rm aux},j}\le\eta s_*/4 .
+\]
+These are the two conclusions of \lsrc{UpFinalSheetPartLate}{121}{384}.
+Neither the budget nor its threshold uses the subsequent choice of $i_*$.
+
+The pure side test at index zero and its typed values specify the
+common signals. The reserve uses the fixed pure reserve test and
+its typed values with the prescribed pace and the first fee inequality
+(\lsrc{UpFinalBridgeReserve}{73}{385},
+\lsrc{UpFinalBridgeStages}{88}{386}). In the reserve estimate the
+normalized cost of an initial test plus its allotment less the cost of
+its advance is bounded above by $\delta_j-\delta_{j+1}$, with
+$|\delta_j|\le G$. Summing cancels all the interior terms. The
+weighted mean gap is at most
+\[
+ \frac{2G s_{\mathcal T}}{G^2+1}+\xi/2\le\xi .
+\]
+This is the shift-one instance of \lsrc{UpReserveMean}{34}{387}
+and \lsrc{UpChebPriceChain}{50}{388}. The gap at $v$ agrees
+with the gap in the actual stage at $b_{j+1}$, including at the last
+index $j=G^2$. The equality uses the same prefix modification in
+the reserve and in the split test.
+
+For each $v\in\mathcal T$ use the flag row matrix. Use also the pure
+matrix of the graph rows. Both have determinant one
+(\lsrc{UpChebMetricRows}{21}{389}, \lsrc{ScalarFrameOrder}{13}{390}).
+Their sizes are controlled simultaneously for large $G$ since
+$\mathcal T$ is finite. The placement and order transport of
+\lsrc{UpFinalBridgePhi}{104}{391} and
+\lsrc{UpFinalBridgePhi}{109}{392} allow the two applications
+of \eqref{tr:gain}. The actual width has an extra summand $1/G$, so the row offset
+rises by $e/G$ at every prefix (\lsrc{UpFinalBridgeMean}{91}{393}).
+On the box of height $R$ this changes the linear expression by at
+most $2nRe/G\le u$ by \lsrc{UpFinalBridgeFit}{60}{394}. Together
+with \eqref{tr:gain} this gives the $2u$ allowance before transfer
+through the edges. For the pure matrix the resulting error is $A_G$.
+For a flag matrix add the mass error in \eqref{tr:error}.
+Thus we get \eqref{tr:c} and the required cold estimates at the
+same position. The precise passage from split gains to readings is
+\lsrc{UpFinalSheetPartRead}{206}{395}
+as applied in \lsrc{UpFinalBridgeAtTime}{76}{396}.
+
+The width, budget, local input and old bands of these stages are given
+by \lsrc{UpFinalBridgeBoard}{108}{397},
+\lsrc{UpFinalBridgeBudget}{126}{398},
+\lsrc{UpFinalBridgeInput}{112}{399} and
+\lsrc{UpFinalBridgeStages}{84}{400}. Here the numerical,
+cardinality and matrix bounds are taken on one common tail in $g$,
+before a pass through the grid. The construction with these bounds is
+\lsrc{UpFinalSheetPartMake}{30}{401}. Choosing the position by
+\lsrc{UpFinalBridgeSelected}{60}{402} and using the
+fixed-past argument above gives a fixed old list and unbounded
+$\theta$. More explicitly, the band bound $G^{80}$ and the repeated
+choice of time enter \lsrc{UpJetGridStage}{88}{403}. The order
+of the setup, selection and construction is expressed by
+\lsrc{UpFinalBridgePolar}{114}{404},
+\lsrc{UpFinalBridgeOuter}{66}{405} and
+\lsrc{UpFinalPlanSheet}{21}{406}. The passage from the
+eighth powers to arbitrarily large $G$ uses only $g^8\to\infty$.
+
+\subsection{From the finite tests to the experiment}
+\begin{proof}[Conclusion of the proof of Proposition~\ref{tr:route}]
+The grid argument gives the family of stages in the asserted order
+by \lsrc{UpFinalCloseQuant}{319}{407} and
+\lsrc{UpFinalCloseQuant}{463}{408}. We now use it with
+$\epsilon'=\epsilon$. First obtain the separation $w$ required by the
+uniform local comparison \lsrc{UpChebPriceDebit}{182}{409}. After
+choosing $R$ obtain $l$ from that comparison. Choose $y$ as above.
+The unbounded set of admissible $G$ meets the two eventual conditions
+of the local comparison and \lsrc{UpChebPriceSettle}{56}{410}.
+Having fixed the old bands, choose $\theta$ in the corresponding
+eventual range. This is why the second unbounded choice was needed.
+
+Sum the local comparisons with weights $\mu_v$. For $p_v$ the rational
+prime below $v$, the prefix term before summation is
+$\mathcal R\operatorname{ord}_{p_v}(b_j)\log p_v$. Since $b_j$
+is a unit off $\mathcal T$, the weighted sum is $\mathcal R\log b_j$
+by \lsrc{PriceWarmPF}{31}{411}. The weighted prior terms give
+$\mathcal A(O)-\mathrm{oldRate}(O)$ by \lsrc{PriceWarmSum}{21}{412}.
+The supplementary places disjoint from $\mathcal T$ supply at least
+$\mathrm{oldRate}(O)-\xi$ on average (\lsrc{UpChebPriceMean}{20}{413}).
+
+By \eqref{tr:v}
+the value less determinant contributes at least $\Gamma-\mathcal D$.
+The average cold term contributes a subtraction of at most
+$\Phi+s_{\mathcal T}\epsilon'$. In addition to the $\xi$ just allowed on the supplementary places,
+the reserve bound costs at most $\xi$. Including the two local errors gives a total allowance at most
+$2s_{\mathcal T}\epsilon+3\xi\le\eta$. This is the sum in
+\lsrc{UpChebPriceSettle}{92}{414} and \lsrc{UpChebPriceMaster}{82}{415}.
+Taking $W$ and $O$ to be the common width and past means, and
+$L_j=\log b_j$, gives \eqref{tr:l} by
+\lsrc{UpChebPriceCharges}{59}{416}. The finite-set lower
+bound of \lsrc{UpChebPriceBills}{47}{417} passes to full loss by
+\lsrc{UpChebEnlarge}{48}{418}, preserving change and auxiliary fee.
+The passage to the
+realization of the common system is
+\lsrc{UpChebPriceVarying}{43}{419}.
+
+The remaining estimate \eqref{tr:f} holds on a further tail by
+\lsrc{UpAverageFee}{30}{420} and the auxiliary fee bound.
+The discount and routing identities of \lsrc{UpChebExecution}{25}{421}
+give the balance hypotheses for \lsrc{UpChebRunSupply}{42}{422}.
+Consequently each reading supplies the required tests and the three
+inequalities hold simultaneously, precisely the construction of
+\lsrc{UpChebTrial}{59}{423}. We have obtained the experiment
+for arbitrary admissible graph data and tolerance on the same
+$\mathcal V$. The formal implications are
+\lsrc{UpChebPriceRoute}{13}{424},
+\lsrc{UpChebPriceEnd}{51}{425},
+\lsrc{UpChebExperiment}{63}{426} and
+\lsrc{UpChebEnd}{50}{427}. This proves the proposition.
+\end{proof}
+
+
+\section{Proof of Theorem~\ref{main} and comparison of statements}\label{sec:end}
+\begin{proof}[Proof of Theorem~\ref{main}]
+The construction of Section~\ref{sec:trial} supplies the trials required
+in Section~\ref{sec:height}. The resulting estimate \eqref{sh:height}
+is the height input to the classification in Section~\ref{sec:short}.
+Thus every product with $3\le k\le12$ has a simple prime. For $k\ge13$
+use Section~\ref{sec:long}. These intervals are disjoint and exhaustive.
+Formally the application of the height bound to the finite certificates
+is \lsrc{Erdos137/FiniteDone}{37}{60}. The reduction to
+$k\le12$ and the final implication are
+\lsrc{Application}{522}{428}, \lsrc{Application}{533}{61}
+and \lsrc{Application}{602}{62}. The final composition is
+\lsrc{UpConclusion}{8}{429},
+\lsrc{UpFinalCloseQuant}{470}{430} and
+\lsrc{UpFinalSolution}{14}{431}.
+\end{proof}
+To match the original question set $n=a-1$. The map $i\mapsto a+i$
+is a bijection from $0\le i<k$ to $n<x\le n+k$. The case $a=1$
+corresponds to $n=0$. Every factor is positive, so membership in the
+finite set of prime factors is equivalent to primality and divisibility.
+Negating powerfulness therefore gives the asserted witness without a
+hypothesis about factorization at zero. See
+\lsrc{Erdos137/Basic}{15}{432}, \lsrc{Erdos137/Basic}{29}{433},
+\lsrc{UpFinalCloseStatement}{88}{434} and
+\lsrc{UpFinalSolution}{19}{435}. The local transcription of
+\cite{FC} is compared in \lsrc{UpFinalCloseStatement}{56}{436}
+and answered by \lsrc{UpFinalSolution}{24}{437}.
+
+\paragraph{Verification and scope.}
+The accompanying \href{\repo/blob/\pin/Lean/Audit.lean}{statement audit}
+also proves the negative answer with divisibility written out. All four
+final axiom reports list only propositional extensionality, classical
+choice and soundness of quotients. Reproduction instructions and the
+incremental build record are in \href{\repo/blob/\pin/Lean/README.md}{the
+proof repository}. The import closure has 3,564 bundled modules, including
+the entry module. Some modules contain auxiliary results that the final
+theorem does not use. We cite intermediate theorems at their points of
+application and leave their full proof terms and the large data tables
+in the linked development. Lean checks the formal statements and their
+proofs. The prose and its correspondence with those statements are matters
+for mathematical review.
+
+\paragraph{Contributions.}
+Xiru An initiated and directed this project and supplied preliminary work
+on centres having all prime exponents at least three. OpenAI Codex,
+including parallel agents, developed the arguments, computations and
+formal proofs under that direction and drafted this companion. Agents
+in Antigravity contributed to the final Lean construction and checks.
+The formalization reuses the OpenAI sources \cite{OAI}, including work
+on the Beal problem, and material from the author's earlier
+\href{https://github.com/dawncx0825/JSP-000300-Lean/tree/d1344db5b7ea267daa381975388b9969ba17aa5e}{JSP-000300 project}.
+See the \href{\repo/blob/\pin/Lean/README.md}{source and attribution notes}
+for the division of work. All checks reported here are internal.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{EP} T. F. Bloom, \href{https://www.erdosproblems.com/137}{Erd\H{o}s problem 137}.
+\bibitem{FC} Formal Conjectures Authors,
+\href{https://github.com/google-deepmind/formal-conjectures/blob/44b2fec0f6569f6c28d3f21218df1d903f960496/FormalConjectures/ErdosProblems/137.lean\#L31-L38}{Formal Conjectures, problem 137}, statement at \texttt{44b2fec0f656}.
+\bibitem{earlier} X. An, \href{\repo/blob/fa8a96390240e6954f7cbcb3d6704800e3310b6e/Erdos-137.pdf}{\emph{Powerful products of consecutive integers}}, preprint, 15 December 2026.
+\bibitem{OAI} OpenAI, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI}{Lean sources}, revision \texttt{d8a83e95f278}, including the spectral estimates for the Beal problem.
+\bibitem{S} OpenAI, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026}{\emph{Absolute spectral height inequalities on the projective line}}, 14 December 2026.
+\bibitem{W} OpenAI, \href{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-Erdos-Mollin-Walsh-conjecture-and-gaps-in-powerful-progressions-December-14-2026}{\emph{The Erd\H{o}s--Mollin--Walsh conjecture and gaps in powerful progressions}}, 14 December 2026.
+\bibitem{K} S. Kearney and contributors, \href{https://github.com/steven-khimba/palomar137/tree/60110e1ac1320ac240488b3ea7ffed41cd544f03}{\emph{Palomar 137}}, work on sufficiently long blocks and finiteness of the exceptional set.
+\end{thebibliography}
+
+
+\clearpage
+\appendix
+\section{Index of formal results}\label{app:index}
+Each number identifies a declaration in the fixed version of the proof.
+Paths start at \texttt{Lean/src/}. Line numbers and links refer to
+\href{\repo/commit/\pin}{\texttt{\pin}}.
+The identifiers below are local to the indicated files. A citation
+can refer to a definition or an intermediate result used in a proof.
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\fontsize{8}{9.9}\selectfont
+\begin{longtable}{@{}r l l@{}}
+\toprule
+Ref. & Module and line & Declaration\\\midrule\endfirsthead
+\toprule Ref. & Module and line & Declaration\\\midrule\endhead
+\bottomrule\endfoot
+\lsrc{Erdos137/Weak}{6}{1} & \texttt{Erdos137/Weak:6} & \texttt{Weak}\\
+\lsrc{Erdos137/Short}{8}{2} & \texttt{Erdos137/Short:8} & \texttt{Restricted}\\
+\lsrc{Erdos137/HeightTable}{19}{3} & \texttt{Erdos137/HeightTable:19} & \texttt{HeightInput}\\
+\lsrc{Erdos137/HeightTable}{9}{4} & \texttt{Erdos137/HeightTable:9} & \texttt{cap}\\
+\lsrc{Erdos137/ClassCore}{61}{5} & \texttt{Erdos137/ClassCore:61} & \texttt{capClip}\\
+\lsrc{Erdos137/Cover}{54}{6} & \texttt{Erdos137/Cover:54} & \texttt{cleanTriple}\\
+\lsrc{Erdos137/Short}{14}{7} & \texttt{Erdos137/Short:14} & \texttt{restrictedWindow}\\
+\lsrc{Erdos137/Near}{12}{8} & \texttt{Erdos137/Near:12} & \texttt{near}\\
+\lsrc{Erdos137/Short}{28}{9} & \texttt{Erdos137/Short:28} & \texttt{contains48}\\
+\lsrc{Erdos137/Short}{42}{10} & \texttt{Erdos137/Short:42} & \texttt{short\_of\_classification}\\
+\lsrc{Erdos137/WeakCore}{9}{11} & \texttt{Erdos137/WeakCore:9} & \texttt{weakSquarefree}\\
+\lsrc{Erdos137/WeakCore}{73}{12} & \texttt{Erdos137/WeakCore:73} & \texttt{weakCore}\\
+\lsrc{Erdos137/ClassCore}{50}{13} & \texttt{Erdos137/ClassCore:50} & \texttt{coreMask}\\
+\lsrc{Erdos137/HeightTable}{62}{14} & \texttt{Erdos137/HeightTable:62} & \texttt{weightedCenter}\\
+\lsrc{Erdos137/HeightTable}{79}{15} & \texttt{Erdos137/HeightTable:79} & \texttt{boundedCenter}\\
+\lsrc{Erdos137/HeightCore}{7}{16} & \texttt{Erdos137/HeightCore:7} & \texttt{coreBound}\\
+\lsrc{Erdos137/ClassCore}{66}{17} & \texttt{Erdos137/ClassCore:66} & \texttt{classifyCore}\\
+\lsrc{Erdos137/WindowCheck}{9}{18} & \texttt{Erdos137/WindowCheck:9} & \texttt{windowPrime\_sound}\\
+\lsrc{Erdos137/PrimeCover}{9}{19} & \texttt{Erdos137/PrimeCover:9} & \texttt{largePrime\_sound}\\
+\lsrc{Erdos137/SquareGrid}{9}{20} & \texttt{Erdos137/SquareGrid:9} & \texttt{singleBad}\\
+\lsrc{Erdos137/Rough}{8}{21} & \texttt{Erdos137/Rough:8} & \texttt{roughPower}\\
+\lsrc{Erdos137/SquareGrid}{21}{22} & \texttt{Erdos137/SquareGrid:21} & \texttt{roughBad}\\
+\lsrc{Erdos137/AnchorGrid}{19}{23} & \texttt{Erdos137/AnchorGrid:19} & \texttt{walkSound}\\
+\lsrc{Erdos137/Weak}{55}{24} & \texttt{Erdos137/Weak:55} & \texttt{squareNeighbours}\\
+\lsrc{Erdos137/Weak}{10}{25} & \texttt{Erdos137/Weak:10} & \texttt{weakParam}\\
+\lsrc{Erdos137/SquareGrid}{74}{26} & \texttt{Erdos137/SquareGrid:74} & \texttt{sqSound}\\
+\lsrc{Erdos137/SquareGrid}{84}{27} & \texttt{Erdos137/SquareGrid:84} & \texttt{sqAbove}\\
+\lsrc{Erdos137/SquareGrid}{91}{28} & \texttt{Erdos137/SquareGrid:91} & \texttt{sqB}\\
+\lsrc{Erdos137/SquareGrid}{98}{29} & \texttt{Erdos137/SquareGrid:98} & \texttt{sqC}\\
+\lsrc{Erdos137/SquareGrid}{105}{30} & \texttt{Erdos137/SquareGrid:105} & \texttt{squareConclusion}\\
+\lsrc{Erdos137/SquareTable}{8128}{31} & \texttt{Erdos137/SquareTable:8128} & \texttt{squareDone}\\
+\lsrc{Erdos137/ClassPlan}{12}{32} & \texttt{Erdos137/ClassPlan:12} & \texttt{unit6All}\\
+\lsrc{Erdos137/ClassPlans}{6127}{33} & \texttt{Erdos137/ClassPlans:6127} & \texttt{corePlansMask}\\
+\lsrc{Erdos137/ClassPlan}{57}{34} & \texttt{Erdos137/ClassPlan:57} & \texttt{tilesCover}\\
+\lsrc{Erdos137/ClassPlan}{88}{35} & \texttt{Erdos137/ClassPlan:88} & \texttt{plansCover}\\
+\lsrc{Erdos137/ClassPlans}{6123}{36} & \texttt{Erdos137/ClassPlans:6123} & \texttt{corePlansOK}\\
+\lsrc{Erdos137/ClassWitness}{53}{37} & \texttt{Erdos137/ClassWitness:53} & \texttt{coreStepSound}\\
+\lsrc{Erdos137/ClassDirect}{16}{38} & \texttt{Erdos137/ClassDirect:16} & \texttt{sound}\\
+\lsrc{Erdos137/ClassSplit}{7}{39} & \texttt{Erdos137/ClassSplit:7} & \texttt{classSplit}\\
+\lsrc{Erdos137/ClassSplitTile}{25}{40} & \texttt{Erdos137/ClassSplitTile:25} & \texttt{splitRow}\\
+\lsrc{Erdos137/ClassPell}{134}{41} & \texttt{Erdos137/ClassPell:134} & \texttt{squareImpossible}\\
+\lsrc{Erdos137/ClassPell}{44}{42} & \texttt{Erdos137/ClassPell:44} & \texttt{interpolation}\\
+\lsrc{Erdos137/ClassPell}{121}{43} & \texttt{Erdos137/ClassPell:121} & \texttt{coneSound}\\
+\lsrc{Erdos137/ClassPellRows}{668}{44} & \texttt{Erdos137/ClassPellRows:668} & \texttt{pellRowsChecked}\\
+\lsrc{Erdos137/ClassPellRows}{698}{45} & \texttt{Erdos137/ClassPellRows:698} & \texttt{pellRowAllowed}\\
+\lsrc{Erdos137/ClassPellEnd}{35}{46} & \texttt{Erdos137/ClassPellEnd:35} & \texttt{pellEndsChecked}\\
+\lsrc{Erdos137/ClassSplitPlans}{18}{47} & \texttt{Erdos137/ClassSplitPlans:18} & \texttt{splitPlansChecked}\\
+\lsrc{Erdos137/ClassRange}{85}{48} & \texttt{Erdos137/ClassRange:85} & \texttt{powModEq}\\
+\lsrc{Erdos137/ClassSplit}{93}{49} & \texttt{Erdos137/ClassSplit:93} & \texttt{classEuler}\\
+\lsrc{Erdos137/ClassSplit}{118}{50} & \texttt{Erdos137/ClassSplit:118} & \texttt{classResidues}\\
+\lsrc{Erdos137/ClassCube}{38}{51} & \texttt{Erdos137/ClassCube:38} & \texttt{piece}\\
+\lsrc{Erdos137/ClassCube}{75}{52} & \texttt{Erdos137/ClassCube:75} & \texttt{finish}\\
+\lsrc{Erdos137/ClassCubeBatch}{25}{53} & \texttt{Erdos137/ClassCubeBatch:25} & \texttt{batchSound}\\
+\lsrc{Erdos137/ClassCubeBatch}{47}{54} & \texttt{Erdos137/ClassCubeBatch:47} & \texttt{batchOne}\\
+\lsrc{Erdos137/ClassCubeBatch}{54}{55} & \texttt{Erdos137/ClassCubeBatch:54} & \texttt{batchFinish}\\
+\lsrc{Erdos137/Cube001Row001}{92}{56} & \texttt{Erdos137/Cube001Row001:92} & \texttt{cube001\_1}\\
+\lsrc{Erdos137/PlanJoin}{8}{57} & \texttt{Erdos137/PlanJoin:8} & \texttt{planFromRows}\\
+\lsrc{Erdos137/FiniteDone}{9}{58} & \texttt{Erdos137/FiniteDone:9} & \texttt{plansDone}\\
+\lsrc{Erdos137/ClassPlans}{6133}{59} & \texttt{Erdos137/ClassPlans:6133} & \texttt{coreRowsOfPlans}\\
+\lsrc{Erdos137/FiniteDone}{37}{60} & \texttt{Erdos137/FiniteDone:37} & \texttt{classificationOfHeight}\\
+\lsrc{Application}{533}{61} & \texttt{Application:533} & \texttt{ofClassification}\\
+\lsrc{Application}{602}{62} & \texttt{Application:602} & \texttt{ofHeight}\\
+\lsrc{Erdos137/Near}{7}{63} & \texttt{Erdos137/Near:7} & \texttt{simpleAt}\\
+\lsrc{Application}{513}{64} & \texttt{Application:513} & \texttt{from13}\\
+\lsrc{Erdos137/Certificate}{44}{65} & \texttt{Erdos137/Certificate:44} & \texttt{ok\_sound}\\
+\lsrc{Erdos137/WindowCheck}{31}{66} & \texttt{Erdos137/WindowCheck:31} & \texttt{windowCheck\_sound}\\
+\lsrc{Erdos137/SmallBox}{7688}{67} & \texttt{Erdos137/SmallBox:7688} & \texttt{boundedStart}\\
+\lsrc{Erdos137/Lower}{774}{68} & \texttt{Erdos137/Lower:774} & \texttt{lowerMiddle}\\
+\lsrc{Erdos137/Middle}{774}{69} & \texttt{Erdos137/Middle:774} & \texttt{middle}\\
+\lsrc{Erdos137/PrimeCover}{35}{70} & \texttt{Erdos137/PrimeCover:35} & \texttt{primeCheck\_sound}\\
+\lsrc{Erdos137/AllLengths}{200}{71} & \texttt{Erdos137/AllLengths:200} & \texttt{allLengthsFrom17}\\
+\lsrc{Erdos137/Binomial}{9}{72} & \texttt{Erdos137/Binomial:9} & \texttt{chooseUpper}\\
+\lsrc{Erdos137/Ratio}{7}{73} & \texttt{Erdos137/Ratio:7} & \texttt{ratioBound}\\
+\lsrc{Erdos137/LogBounds}{13}{74} & \texttt{Erdos137/LogBounds:13} & \texttt{smallPrimesCost}\\
+\lsrc{Erdos137/Ratio}{42}{75} & \texttt{Erdos137/Ratio:42} & \texttt{ratioCost}\\
+\lsrc{Erdos137/Square}{10}{76} & \texttt{Erdos137/Square:10} & \texttt{largePrimeChoose}\\
+\lsrc{Erdos137/Square}{45}{77} & \texttt{Erdos137/Square:45} & \texttt{belowSquare}\\
+\lsrc{Erdos137/Active}{10}{78} & \texttt{Erdos137/Active:10} & \texttt{existsPeaks}\\
+\lsrc{Erdos137/Active}{27}{79} & \texttt{Erdos137/Active:27} & \texttt{localLoss}\\
+\lsrc{Erdos137/LogMass}{25}{80} & \texttt{Erdos137/LogMass:25} & \texttt{logActive}\\
+\lsrc{Erdos137/LogMass}{44}{81} & \texttt{Erdos137/LogMass:44} & \texttt{logFiber}\\
+\lsrc{Erdos137/LogBlock}{8}{82} & \texttt{Erdos137/LogBlock:8} & \texttt{logBlockLoss}\\
+\lsrc{OAI/NumberTheory/Beal/SpectralBound/Inequality}{21}{83} & \texttt{OAI/NumberTheory/Beal/SpectralBound/Inequality:21} & \texttt{inequality}\\
+\lsrc{OAI/NumberTheory/Beal/Jets}{29}{84} & \texttt{OAI/NumberTheory/Beal/Jets:29} & \texttt{JBound}\\
+\lsrc{Erdos137/Local}{16}{85} & \texttt{Erdos137/Local:16} & \texttt{integerJet}\\
+\lsrc{Erdos137/Flags}{30}{86} & \texttt{Erdos137/Flags:30} & \texttt{blockFlagFits}\\
+\lsrc{Erdos137/PrimeLift}{21}{87} & \texttt{Erdos137/PrimeLift:21} & \texttt{liftSum}\\
+\lsrc{Erdos137/BlockStable}{20}{88} & \texttt{Erdos137/BlockStable:20} & \texttt{blockFlagStable}\\
+\lsrc{Erdos137/Input}{52}{89} & \texttt{Erdos137/Input:52} & \texttt{blockInput}\\
+\lsrc{Erdos137/Fee}{19}{90} & \texttt{Erdos137/Fee:19} & \texttt{thetaCost}\\
+\lsrc{Erdos137/Reduction}{21}{91} & \texttt{Erdos137/Reduction:21} & \texttt{stripComparison}\\
+\lsrc{Erdos137/Gram}{61}{92} & \texttt{Erdos137/Gram:61} & \texttt{paddedXi}\\
+\lsrc{Erdos137/Geometry}{83}{93} & \texttt{Erdos137/Geometry:83} & \texttt{scalarOfBound}\\
+\lsrc{Erdos137/Radius}{96}{94} & \texttt{Erdos137/Radius:96} & \texttt{radiusScalar}\\
+\lsrc{Application}{55}{95} & \texttt{Application:55} & \texttt{scalarComparison}\\
+\lsrc{Application}{448}{96} & \texttt{Application:448} & \texttt{radiusComparison}\\
+\lsrc{Erdos137/Gain}{12}{97} & \texttt{Erdos137/Gain:12} & \texttt{clipInterior}\\
+\lsrc{Erdos137/MidGain}{13}{98} & \texttt{Erdos137/MidGain:13} & \texttt{midIdentity}\\
+\lsrc{Erdos137/BetterGain}{18}{99} & \texttt{Erdos137/BetterGain:18} & \texttt{betterGain}\\
+\lsrc{Erdos137/BetterCost}{58}{100} & \texttt{Erdos137/BetterCost:58} & \texttt{betterCost36}\\
+\lsrc{Erdos137/BetterMass}{31}{101} & \texttt{Erdos137/BetterMass:31} & \texttt{betterMass}\\
+\lsrc{Erdos137/BetterReal}{29}{102} & \texttt{Erdos137/BetterReal:29} & \texttt{betterReal}\\
+\lsrc{Application}{75}{103} & \texttt{Application:75} & \texttt{farLong}\\
+\lsrc{Erdos137/MidTable}{927}{104} & \texttt{Erdos137/MidTable:927} & \texttt{midTable}\\
+\lsrc{Erdos137/FiberSum}{9}{105} & \texttt{Erdos137/FiberSum:9} & \texttt{weightedMass}\\
+\lsrc{Erdos137/MidGain}{35}{106} & \texttt{Erdos137/MidGain:35} & \texttt{midLower}\\
+\lsrc{Erdos137/MidReal}{8}{107} & \texttt{Erdos137/MidReal:8} & \texttt{midLoss}\\
+\lsrc{Erdos137/MidNat}{44}{108} & \texttt{Erdos137/MidNat:44} & \texttt{verified}\\
+\lsrc{Erdos137/MidCost}{39}{109} & \texttt{Erdos137/MidCost:39} & \texttt{midCost}\\
+\lsrc{Erdos137/MidReal}{24}{110} & \texttt{Erdos137/MidReal:24} & \texttt{midEstimates}\\
+\lsrc{Application}{153}{111} & \texttt{Application:153} & \texttt{midFar}\\
+\lsrc{Erdos137/SmallMargin}{8}{112} & \texttt{Erdos137/SmallMargin:8} & \texttt{smallMargin}\\
+\lsrc{Erdos137/Teen}{74}{113} & \texttt{Erdos137/Teen:74} & \texttt{teenMargin}\\
+\lsrc{Erdos137/LastTwo}{88}{114} & \texttt{Erdos137/LastTwo:88} & \texttt{twoMargin}\\
+\lsrc{Erdos137/RadiusData}{20}{115} & \texttt{Erdos137/RadiusData:20} & \texttt{radiusMargin}\\
+\lsrc{Erdos137/SmallNat}{6}{116} & \texttt{Erdos137/SmallNat:6} & \texttt{pointOK}\\
+\lsrc{Erdos137/SmallPoint}{16}{117} & \texttt{Erdos137/SmallPoint:16} & \texttt{smallPoint}\\
+\lsrc{Erdos137/RadiusPoint}{32}{118} & \texttt{Erdos137/RadiusPoint:32} & \texttt{radiusOK}\\
+\lsrc{Erdos137/RadiusPoint}{48}{119} & \texttt{Erdos137/RadiusPoint:48} & \texttt{radiusPoint}\\
+\lsrc{Erdos137/PeakLoss}{10}{120} & \texttt{Erdos137/PeakLoss:10} & \texttt{peakLoss}\\
+\lsrc{Erdos137/SmallVal}{12}{121} & \texttt{Erdos137/SmallVal:12} & \texttt{activeCost}\\
+\lsrc{Erdos137/GlobalLoss}{15}{122} & \texttt{Erdos137/GlobalLoss:15} & \texttt{globalLoss}\\
+\lsrc{Erdos137/SmallLogs}{48}{123} & \texttt{Erdos137/SmallLogs:48} & \texttt{priceBound}\\
+\lsrc{Erdos137/LogCert}{67}{124} & \texttt{Erdos137/LogCert:67} & \texttt{logCert}\\
+\lsrc{Erdos137/SmallCost}{72}{125} & \texttt{Erdos137/SmallCost:72} & \texttt{smallGamma}\\
+\lsrc{Erdos137/SmallRHS}{8}{126} & \texttt{Erdos137/SmallRHS:8} & \texttt{smallRHS}\\
+\lsrc{Erdos137/RadiusRHS}{7}{127} & \texttt{Erdos137/RadiusRHS:7} & \texttt{radiusRHS}\\
+\lsrc{Erdos137/SmallTable}{177}{128} & \texttt{Erdos137/SmallTable:177} & \texttt{smallTable}\\
+\lsrc{Erdos137/SmallReal}{36}{129} & \texttt{Erdos137/SmallReal:36} & \texttt{smallStrict}\\
+\lsrc{Erdos137/Teen}{36}{130} & \texttt{Erdos137/Teen:36} & \texttt{teenData}\\
+\lsrc{Erdos137/LastTwo}{54}{131} & \texttt{Erdos137/LastTwo:54} & \texttt{twoData}\\
+\lsrc{Erdos137/RadiusData}{54}{132} & \texttt{Erdos137/RadiusData:54} & \texttt{radiusData}\\
+\lsrc{Application}{231}{133} & \texttt{Application:231} & \texttt{smallFar}\\
+\lsrc{Application}{295}{134} & \texttt{Application:295} & \texttt{teenFar}\\
+\lsrc{Application}{396}{135} & \texttt{Application:396} & \texttt{large14}\\
+\lsrc{Application}{461}{136} & \texttt{Application:461} & \texttt{above47}\\
+\lsrc{Application}{392}{137} & \texttt{Application:392} & \texttt{large13}\\
+\lsrc{Erdos137/BitTile}{22}{138} & \texttt{Erdos137/BitTile:22} & \texttt{tile\_bit}\\
+\lsrc{Erdos137/BitMask}{22}{139} & \texttt{Erdos137/BitMask:22} & \texttt{passBits}\\
+\lsrc{Erdos137/BitProof}{34}{140} & \texttt{Erdos137/BitProof:34} & \texttt{bitSegment}\\
+\lsrc{Erdos137/BitTable}{388}{141} & \texttt{Erdos137/BitTable:388} & \texttt{bitRows}\\
+\lsrc{Erdos137/Pair14}{62}{142} & \texttt{Erdos137/Pair14:62} & \texttt{pair14}\\
+\lsrc{Erdos137/StrideProof}{35}{143} & \texttt{Erdos137/StrideProof:35} & \texttt{viable}\\
+\lsrc{Erdos137/Stride}{64}{144} & \texttt{Erdos137/Stride:64} & \texttt{mark\_spec}\\
+\lsrc{Erdos137/StrideExtra}{7}{145} & \texttt{Erdos137/StrideExtra:7} & \texttt{prime1009433}\\
+\lsrc{Erdos137/StrideProof}{56}{146} & \texttt{Erdos137/StrideProof:56} & \texttt{strideRow}\\
+\lsrc{Erdos137/StrideTable}{6154}{147} & \texttt{Erdos137/StrideTable:6154} & \texttt{strideRows}\\
+\lsrc{Erdos137/StrideProof}{76}{148} & \texttt{Erdos137/StrideProof:76} & \texttt{closeStride}\\
+\lsrc{Erdos137/Clean13}{51}{149} & \texttt{Erdos137/Clean13:51} & \texttt{cleanPower}\\
+\lsrc{Erdos137/Anchor}{38}{150} & \texttt{Erdos137/Anchor:38} & \texttt{anchor13}\\
+\lsrc{Erdos137/PowerParam}{39}{151} & \texttt{Erdos137/PowerParam:39} & \texttt{powerParam}\\
+\lsrc{Erdos137/Unit30}{7}{152} & \texttt{Erdos137/Unit30:7} & \texttt{unit30}\\
+\lsrc{Erdos137/Anchor}{16}{153} & \texttt{Erdos137/Anchor:16} & \texttt{pairHit\_sound}\\
+\lsrc{Erdos137/AnchorGrid}{47}{154} & \texttt{Erdos137/AnchorGrid:47} & \texttt{gridSound}\\
+\lsrc{Erdos137/AnchorGrid}{76}{155} & \texttt{Erdos137/AnchorGrid:76} & \texttt{aboveGrid}\\
+\lsrc{Erdos137/AnchorTable}{6245}{156} & \texttt{Erdos137/AnchorTable:6245} & \texttt{gridDone}\\
+\lsrc{Erdos137/AnchorGrid}{82}{157} & \texttt{Erdos137/AnchorGrid:82} & \texttt{gridConclusion}\\
+\lsrc{Application}{121}{158} & \texttt{Application:121} & \texttt{arbitraryStartLong}\\
+\lsrc{Application}{197}{159} & \texttt{Application:197} & \texttt{from35}\\
+\lsrc{Application}{261}{160} & \texttt{Application:261} & \texttt{from17}\\
+\lsrc{Application}{325}{161} & \texttt{Application:325} & \texttt{from15}\\
+\lsrc{Application}{408}{162} & \texttt{Application:408} & \texttt{from14}\\
+\lsrc{Application}{493}{163} & \texttt{Application:493} & \texttt{from13OfGrid}\\
+\lsrc{UpRoute}{16}{164} & \texttt{UpRoute:16} & \texttt{TrialRoute}\\
+\lsrc{UpRoute}{65}{165} & \texttt{UpRoute:65} & \texttt{height\_of\_trials}\\
+\lsrc{Erdos137/MixedRestricted}{10}{166} & \texttt{Erdos137/MixedRestricted:10} & \texttt{weakJet}\\
+\lsrc{Erdos137/MixedLocal}{8}{167} & \texttt{Erdos137/MixedLocal:8} & \texttt{proximity}\\
+\lsrc{Erdos137/MixedLocal}{17}{168} & \texttt{Erdos137/MixedLocal:17} & \texttt{multiplier}\\
+\lsrc{GeomFrame}{35}{169} & \texttt{GeomFrame:35} & \texttt{normalized}\\
+\lsrc{LocalVolume}{34}{170} & \texttt{LocalVolume:34} & \texttt{primeVolume}\\
+\lsrc{LocalVolume}{59}{171} & \texttt{LocalVolume:59} & \texttt{contactSum\_eq}\\
+\lsrc{JSP300/CoverFieldComplex}{18}{172} & \texttt{JSP300/CoverFieldComplex:18} & \texttt{exists\_complex}\\
+\lsrc{JSP300/Orbit}{10}{173} & \texttt{JSP300/Orbit:10} & \texttt{coord}\\
+\lsrc{JSP300/CoverFieldPoint}{55}{174} & \texttt{JSP300/CoverFieldPoint:55} & \texttt{point\_complex}\\
+\lsrc{JSP300/CoverFieldPointLower}{29}{175} & \texttt{JSP300/CoverFieldPointLower:29} & \texttt{point\_lower}\\
+\lsrc{JSP300/CoverFieldPointDegree}{45}{176} & \texttt{JSP300/CoverFieldPointDegree:45} & \texttt{point\_degree}\\
+\lsrc{JSP300/Conjugates}{40}{177} & \texttt{JSP300/Conjugates:40} & \texttt{conjugate\_mem}\\
+\lsrc{JSP300/CoverFieldPointGalois}{10}{178} & \texttt{JSP300/CoverFieldPointGalois:10} & \texttt{point\_galois}\\
+\lsrc{JSP300/PointRows}{18}{179} & \texttt{JSP300/PointRows:18} & \texttt{generator\_form}\\
+\lsrc{JSP300/PointHeight}{25}{180} & \texttt{JSP300/PointHeight:25} & \texttt{row\_identity}\\
+\lsrc{GeomPoint}{49}{181} & \texttt{GeomPoint:49} & \texttt{pointFieldHeight}\\
+\lsrc{UpMarkMean}{30}{182} & \texttt{UpMarkMean:30} & \texttt{mark\_mean}\\
+\lsrc{JSP300/Directions}{24}{183} & \texttt{JSP300/Directions:24} & \texttt{turn}\\
+\lsrc{JSP300/Directions}{42}{184} & \texttt{JSP300/Directions:42} & \texttt{fits}\\
+\lsrc{JSP300/FlagLength}{9}{185} & \texttt{JSP300/FlagLength:9} & \texttt{flag\_form}\\
+\lsrc{JSP300/FlagLength}{49}{186} & \texttt{JSP300/FlagLength:49} & \texttt{mean\_flagLog}\\
+\lsrc{JSP300/Proximity}{17}{187} & \texttt{JSP300/Proximity:17} & \texttt{closest}\\
+\lsrc{JSP300/CoverFieldDescent}{63}{188} & \texttt{JSP300/CoverFieldDescent:63} & \texttt{projected\_exists}\\
+\lsrc{UpTower}{20}{189} & \texttt{UpTower:20} & \texttt{StableBase}\\
+\lsrc{GeomFrame}{77}{190} & \texttt{GeomFrame:77} & \texttt{fittedFrame}\\
+\lsrc{Erdos137/MixedHeight}{41}{191} & \texttt{Erdos137/MixedHeight:41} & \texttt{stability\_numeric}\\
+\lsrc{GeomFrame}{72}{192} & \texttt{GeomFrame:72} & \texttt{realFrame\_stable}\\
+\lsrc{JSP300/Jet}{14}{193} & \texttt{JSP300/Jet:14} & \texttt{Jet}\\
+\lsrc{JSP300/JetActive}{26}{194} & \texttt{JSP300/JetActive:26} & \texttt{good\_target}\\
+\lsrc{LocalFlag}{65}{195} & \texttt{LocalFlag:65} & \texttt{mixedFlag}\\
+\lsrc{LocalGlobal}{32}{196} & \texttt{LocalGlobal:32} & \texttt{finiteFlags}\\
+\lsrc{JSP300/JetScalar}{125}{197} & \texttt{JSP300/JetScalar:125} & \texttt{dyadic}\\
+\lsrc{JSP300/ActiveEstimate}{14}{198} & \texttt{JSP300/ActiveEstimate:14} & \texttt{loss\_scalar}\\
+\lsrc{JSP300/Rescale}{50}{199} & \texttt{JSP300/Rescale:50} & \texttt{scaled\_derivative}\\
+\lsrc{LocalActive}{46}{200} & \texttt{LocalActive:46} & \texttt{goodDisplacement}\\
+\lsrc{LocalActive}{86}{201} & \texttt{LocalActive:86} & \texttt{fitNear}\\
+\lsrc{LocalPadic}{44}{202} & \texttt{LocalPadic:44} & \texttt{padicActive}\\
+\lsrc{LocalOdd}{30}{203} & \texttt{LocalOdd:30} & \texttt{goodOdd}\\
+\lsrc{LocalOdd}{54}{204} & \texttt{LocalOdd:54} & \texttt{goodLarge}\\
+\lsrc{JSP300/JetWild}{112}{205} & \texttt{JSP300/JetWild:112} & \texttt{wild}\\
+\lsrc{LocalOdd}{79}{206} & \texttt{LocalOdd:79} & \texttt{atThree}\\
+\lsrc{LocalTwo}{77}{207} & \texttt{LocalTwo:77} & \texttt{evenSixth}\\
+\lsrc{LocalTwo}{110}{208} & \texttt{LocalTwo:110} & \texttt{dyadicLift}\\
+\lsrc{LocalTwo}{145}{209} & \texttt{LocalTwo:145} & \texttt{atTwo}\\
+\lsrc{LocalInactive}{22}{210} & \texttt{LocalInactive:22} & \texttt{inactiveBound}\\
+\lsrc{LocalFits}{119}{211} & \texttt{LocalFits:119} & \texttt{mixedFlag\_fits}\\
+\lsrc{LocalGlobal}{39}{212} & \texttt{LocalGlobal:39} & \texttt{actualFits}\\
+\lsrc{TraceArithmetic}{52}{213} & \texttt{TraceArithmetic:52} & \texttt{primeConvolution}\\
+\lsrc{TraceRank}{59}{214} & \texttt{TraceRank:59} & \texttt{rank\_bound}\\
+\lsrc{TraceCut}{39}{215} & \texttt{TraceCut:39} & \texttt{energy\_bound}\\
+\lsrc{TraceBounds}{48}{216} & \texttt{TraceBounds:48} & \texttt{centeredBound}\\
+\lsrc{TraceStrip}{53}{217} & \texttt{TraceStrip:53} & \texttt{loss\_strip}\\
+\lsrc{TraceCritical}{66}{218} & \texttt{TraceCritical:66} & \texttt{criticalProduct}\\
+\lsrc{TraceStrip}{65}{219} & \texttt{TraceStrip:65} & \texttt{full\_pair}\\
+\lsrc{TraceFourier}{31}{220} & \texttt{TraceFourier:31} & \texttt{transform\_product}\\
+\lsrc{TraceIdentity}{50}{221} & \texttt{TraceIdentity:50} & \texttt{arch\_identity}\\
+\lsrc{TraceApprox}{68}{222} & \texttt{TraceApprox:68} & \texttt{approximation\_seq}\\
+\lsrc{TraceLow}{52}{223} & \texttt{TraceLow:52} & \texttt{low\_bound}\\
+\lsrc{TraceHigh}{46}{224} & \texttt{TraceHigh:46} & \texttt{high\_bound}\\
+\lsrc{TraceLimit}{38}{225} & \texttt{TraceLimit:38} & \texttt{energy\_limit}\\
+\lsrc{TraceProfile}{20}{226} & \texttt{TraceProfile:20} & \texttt{profile\_small}\\
+\lsrc{GeomPacket}{19}{227} & \texttt{GeomPacket:19} & \texttt{FrameData}\\
+\lsrc{UpFrameData}{9}{228} & \texttt{UpFrameData:9} & \texttt{volumeTarget}\\
+\lsrc{PricePacket}{29}{229} & \texttt{PricePacket:29} & \texttt{packet}\\
+\lsrc{UpSheet}{43}{230} & \texttt{UpSheet:43} & \texttt{sheet}\\
+\lsrc{UpSelect}{23}{231} & \texttt{UpSelect:23} & \texttt{select\_sheet}\\
+\lsrc{UpOrdered}{31}{232} & \texttt{UpOrdered:31} & \texttt{compare\_ordered}\\
+\lsrc{GeomBands}{17}{233} & \texttt{GeomBands:17} & \texttt{cellOrder}\\
+\lsrc{GeomMoments}{54}{234} & \texttt{GeomMoments:54} & \texttt{band\_square}\\
+\lsrc{UpMoments}{50}{235} & \texttt{UpMoments:50} & \texttt{sheet\_moments}\\
+\lsrc{GeomPairs}{80}{236} & \texttt{GeomPairs:80} & \texttt{charges\_eq}\\
+\lsrc{GeomAverage}{38}{237} & \texttt{GeomAverage:38} & \texttt{edge\_volume}\\
+\lsrc{ScalarCoreBudget}{33}{238} & \texttt{ScalarCoreBudget:33} & \texttt{mesh}\\
+\lsrc{ScalarScale}{10}{239} & \texttt{ScalarScale:10} & \texttt{tailScale}\\
+\lsrc{UpChoose}{21}{240} & \texttt{UpChoose:21} & \texttt{choose\_aux}\\
+\lsrc{ShiftClusters}{24}{241} & \texttt{ShiftClusters:24} & \texttt{cluster\_budget}\\
+\lsrc{ShiftTotal}{12}{242} & \texttt{ShiftTotal:12} & \texttt{baseMass}\\
+\lsrc{ShiftTotal}{19}{243} & \texttt{ShiftTotal:19} & \texttt{total\_bound}\\
+\lsrc{ShiftBudget}{7}{244} & \texttt{ShiftBudget:7} & \texttt{choose\_steps}\\
+\lsrc{ShiftSchedule}{44}{245} & \texttt{ShiftSchedule:44} & \texttt{schedule}\\
+\lsrc{ShiftBalanced}{8}{246} & \texttt{ShiftBalanced:8} & \texttt{Balanced}\\
+\lsrc{ShiftBalanced}{47}{247} & \texttt{ShiftBalanced:47} & \texttt{small}\\
+\lsrc{ShiftBudget}{27}{248} & \texttt{ShiftBudget:27} & \texttt{small\_schedule}\\
+\lsrc{ScalarBuiltBoard}{158}{249} & \texttt{ScalarBuiltBoard:158} & \texttt{exchange\_built}\\
+\lsrc{UpSchedule}{22}{250} & \texttt{UpSchedule:22} & \texttt{charge\_schedule}\\
+\lsrc{UpSheetArch}{24}{251} & \texttt{UpSheetArch:24} & \texttt{sheet\_arch}\\
+\lsrc{UpSheet}{54}{252} & \texttt{UpSheet:54} & \texttt{sheet\_net}\\
+\lsrc{PriceDifferent}{94}{253} & \texttt{PriceDifferent:94} & \texttt{different\_total}\\
+\lsrc{UpGrowing}{29}{254} & \texttt{UpGrowing:29} & \texttt{metric\_slow}\\
+\lsrc{UpPhysical}{21}{255} & \texttt{UpPhysical:21} & \texttt{physical\_budget}\\
+\lsrc{UpSheetBudget}{19}{256} & \texttt{UpSheetBudget:19} & \texttt{sheet\_budget}\\
+\lsrc{UpSheetArch}{42}{257} & \texttt{UpSheetArch:42} & \texttt{sheet\_error}\\
+\lsrc{ContactLocal}{30}{258} & \texttt{ContactLocal:30} & \texttt{Selected}\\
+\lsrc{UpSeries}{20}{259} & \texttt{UpSeries:20} & \texttt{experiment}\\
+\lsrc{UpLocalTests}{26}{260} & \texttt{UpLocalTests:26} & \texttt{localTotal}\\
+\lsrc{UpRequests}{23}{261} & \texttt{UpRequests:23} & \texttt{requests}\\
+\lsrc{ContactLocal}{63}{262} & \texttt{ContactLocal:63} & \texttt{selected\_family}\\
+\lsrc{ContactReal}{14}{263} & \texttt{ContactReal:14} & \texttt{Selected.rate\_integral}\\
+\lsrc{ContactPacket}{27}{264} & \texttt{ContactPacket:27} & \texttt{Selected.net\_eq}\\
+\lsrc{ContactMixed}{68}{265} & \texttt{ContactMixed:68} & \texttt{mixedVolume}\\
+\lsrc{ContactContinuous}{12}{266} & \texttt{ContactContinuous:12} & \texttt{secondValue}\\
+\lsrc{ContactMixed}{31}{267} & \texttt{ContactMixed:31} & \texttt{foldedVolume\_ge}\\
+\lsrc{ContactGain}{39}{268} & \texttt{ContactGain:39} & \texttt{first\_pivot}\\
+\lsrc{ContactGain}{64}{269} & \texttt{ContactGain:64} & \texttt{second\_pivot}\\
+\lsrc{ContactDisc}{20}{270} & \texttt{ContactDisc:20} & \texttt{forwardCut}\\
+\lsrc{ContactPacket}{33}{271} & \texttt{ContactPacket:33} & \texttt{Selected.pivot\_lower}\\
+\lsrc{ContactCross}{51}{272} & \texttt{ContactCross:51} & \texttt{cross\_integral}\\
+\lsrc{ContactCombined}{66}{273} & \texttt{ContactCombined:66} & \texttt{prismContact\_le}\\
+\lsrc{ContactFinite}{69}{274} & \texttt{ContactFinite:69} & \texttt{contact\_two}\\
+\lsrc{ContactFinite}{75}{275} & \texttt{ContactFinite:75} & \texttt{contact\_three}\\
+\lsrc{ContactReady}{16}{276} & \texttt{ContactReady:16} & \texttt{mixed\_finite}\\
+\lsrc{UpFinite}{22}{277} & \texttt{UpFinite:22} & \texttt{local\_inequality}\\
+\lsrc{PriceMean}{61}{278} & \texttt{PriceMean:61} & \texttt{mean\_sum}\\
+\lsrc{PriceRate}{35}{279} & \texttt{PriceRate:35} & \texttt{Selected.realRate\_eval}\\
+\lsrc{PriceIntegral}{33}{280} & \texttt{PriceIntegral:33} & \texttt{real\_integral}\\
+\lsrc{UpReady}{24}{281} & \texttt{UpReady:24} & \texttt{roster\_ready}\\
+\lsrc{PriceDelta}{26}{282} & \texttt{PriceDelta:26} & \texttt{row\_eval}\\
+\lsrc{PriceDelta}{60}{283} & \texttt{PriceDelta:60} & \texttt{row\_sum}\\
+\lsrc{UpNetVolume}{23}{284} & \texttt{UpNetVolume:23} & \texttt{net\_volume}\\
+\lsrc{UpSeries}{30}{285} & \texttt{UpSeries:30} & \texttt{run\_experiment}\\
+\lsrc{UpLocalTests}{36}{286} & \texttt{UpLocalTests:36} & \texttt{ordered\_of\_local}\\
+\lsrc{UpRequests}{37}{287} & \texttt{UpRequests:37} & \texttt{by\_request}\\
+\lsrc{UpGraphCase}{58}{288} & \texttt{UpGraphCase:58} & \texttt{GraphCase}\\
+\lsrc{UpRoute}{53}{289} & \texttt{UpRoute:53} & \texttt{graph\_of\_trials}\\
+\lsrc{GeomGraph}{41}{290} & \texttt{GeomGraph:41} & \texttt{GraphTests}\\
+\lsrc{GeomGraph}{49}{291} & \texttt{GeomGraph:49} & \texttt{graph\_rr}\\
+\lsrc{ScalarFrameInstall}{94}{292} & \texttt{ScalarFrameInstall:94} & \texttt{rows\_frame}\\
+\lsrc{GeomRealize}{56}{293} & \texttt{GeomRealize:56} & \texttt{realize\_graph}\\
+\lsrc{GeomScale}{19}{294} & \texttt{GeomScale:19} & \texttt{common\_frame}\\
+\lsrc{GeomComparison}{47}{295} & \texttt{GeomComparison:47} & \texttt{comparisonOfTests}\\
+\lsrc{ScalarFrameMain}{527}{296} & \texttt{ScalarFrameMain:527} & \texttt{total\_eq}\\
+\lsrc{ScalarFrameMain}{543}{297} & \texttt{ScalarFrameMain:543} & \texttt{total\_limit}\\
+\lsrc{GeomMoments}{67}{298} & \texttt{GeomMoments:67} & \texttt{band\_leading}\\
+\lsrc{UpGraphCase}{23}{299} & \texttt{UpGraphCase:23} & \texttt{ready\_layout}\\
+\lsrc{UpFrameData}{17}{300} & \texttt{UpFrameData:17} & \texttt{frame\_data}\\
+\lsrc{ScalarPacket}{44}{301} & \texttt{ScalarPacket:44} & \texttt{ledger}\\
+\lsrc{GeomPacket}{45}{302} & \texttt{GeomPacket:45} & \texttt{FrameData.step}\\
+\lsrc{UpGraphCase}{96}{303} & \texttt{UpGraphCase:96} & \texttt{tower\_of\_graph}\\
+\lsrc{UpTower}{50}{304} & \texttt{UpTower:50} & \texttt{tower\_packets}\\
+\lsrc{GeomEnlarge}{21}{305} & \texttt{GeomEnlarge:21} & \texttt{packetOfEnlargement}\\
+\lsrc{GeomFiltered}{38}{306} & \texttt{GeomFiltered:38} & \texttt{filteredOfUniformBound}\\
+\lsrc{ScalarTransfer}{91}{307} & \texttt{ScalarTransfer:91} & \texttt{quadratic\_master}\\
+\lsrc{LocalGlobal}{62}{308} & \texttt{LocalGlobal:62} & \texttt{frameOfFiltered}\\
+\lsrc{TraceProfile}{29}{309} & \texttt{TraceProfile:29} & \texttt{height\_of\_packets}\\
+\lsrc{ContactArch}{77}{310} & \texttt{ContactArch:77} & \texttt{archIntegral\_eq}\\
+\lsrc{Erdos137/MixedCosts}{66}{311} & \texttt{Erdos137/MixedCosts:66} & \texttt{cost\_split}\\
+\lsrc{Erdos137/MixedIntegral}{106}{312} & \texttt{Erdos137/MixedIntegral:106} & \texttt{activeNet}\\
+\lsrc{Erdos137/MixedIntegral}{113}{313} & \texttt{Erdos137/MixedIntegral:113} & \texttt{inactiveNet}\\
+\lsrc{Erdos137/MixedRestricted}{16}{314} & \texttt{Erdos137/MixedRestricted:16} & \texttt{weakPivot\_lower}\\
+\lsrc{Erdos137/MixedRestricted}{61}{315} & \texttt{Erdos137/MixedRestricted:61} & \texttt{aggregate\_weak}\\
+\lsrc{Erdos137/MixedRestricted}{99}{316} & \texttt{Erdos137/MixedRestricted:99} & \texttt{mixedInput\_of\_restricted}\\
+\lsrc{Erdos137/HeightCoeffs}{192}{317} & \texttt{Erdos137/HeightCoeffs:192} & \texttt{Y\_bounds}\\
+\lsrc{Erdos137/HeightCoeffs}{197}{318} & \texttt{Erdos137/HeightCoeffs:197} & \texttt{Z\_lower}\\
+\lsrc{Erdos137/HeightCoeffs}{202}{319} & \texttt{Erdos137/HeightCoeffs:202} & \texttt{K\_upper}\\
+\lsrc{Erdos137/HeightCoeffs}{227}{320} & \texttt{Erdos137/HeightCoeffs:227} & \texttt{budget}\\
+\lsrc{Erdos137/HeightCoeffs}{236}{321} & \texttt{Erdos137/HeightCoeffs:236} & \texttt{toCap}\\
+\lsrc{GeomPoint}{106}{322} & \texttt{GeomPoint:106} & \texttt{heightInput\_of\_geometry}\\
+\lsrc{ScalarPacket}{11}{323} & \texttt{ScalarPacket:11} & \texttt{Profile}\\
+\lsrc{UpPredict}{12}{324} & \texttt{UpPredict:12} & \texttt{blockSlope}\\
+\lsrc{UpPredict}{16}{325} & \texttt{UpPredict:16} & \texttt{discountDepth}\\
+\lsrc{UpPredict}{25}{326} & \texttt{UpPredict:25} & \texttt{cold\_difference}\\
+\lsrc{UpMeasured}{37}{327} & \texttt{UpMeasured:37} & \texttt{Trial}\\
+\lsrc{UpChebPriceStages}{31}{328} & \texttt{UpChebPriceStages:31} & \texttt{prepareStages}\\
+\lsrc{UpSequence}{35}{329} & \texttt{UpSequence:35} & \texttt{scheduled\_fits}\\
+\lsrc{UpChebExperiment}{42}{330} & \texttt{UpChebExperiment:42} & \texttt{configured}\\
+\lsrc{PriceExtension}{73}{331} & \texttt{PriceExtension:73} & \texttt{extend\_lines}\\
+\lsrc{UpChebMetricFlags}{104}{332} & \texttt{UpChebMetricFlags:104} & \texttt{total}\\
+\lsrc{PriceActualBatch}{30}{333} & \texttt{PriceActualBatch:30} & \texttt{actual\_batch}\\
+\lsrc{UpChebPriceStages}{61}{334} & \texttt{UpChebPriceStages:61} & \texttt{charges\_of\_stages}\\
+\lsrc{UpChebPriceGraph}{62}{335} & \texttt{UpChebPriceGraph:62} & \texttt{scheduled\_trials}\\
+\lsrc{UpChebPriceGraph}{52}{336} & \texttt{UpChebPriceGraph:52} & \texttt{GraphTrials}\\
+\lsrc{UpChebPriceMaster}{54}{337} & \texttt{UpChebPriceMaster:54} & \texttt{Staged}\\
+\lsrc{UpChebPriceCommon}{284}{338} & \texttt{UpChebPriceCommon:284} & \texttt{prefixPower}\\
+\lsrc{UpFinalCloseQuant}{53}{339} & \texttt{UpFinalCloseQuant:53} & \texttt{StageOuterFacts}\\
+\lsrc{UpFinalCloseQuant}{337}{340} & \texttt{UpFinalCloseQuant:337} & \texttt{prepareStages\_of\_gridBridge}\\
+\lsrc{UpFinalCloseLinear}{170}{341} & \texttt{UpFinalCloseLinear:170} & \texttt{choose\_pace\_discount}\\
+\lsrc{UpChebPriceCommon}{38}{342} & \texttt{UpChebPriceCommon:38} & \texttt{choose\_pace}\\
+\lsrc{UpFinalPlanGrid}{163}{343} & \texttt{UpFinalPlanGrid:163} & \texttt{rkCard}\\
+\lsrc{UpChebMetricExtend}{184}{344} & \texttt{UpChebMetricExtend:184} & \texttt{massError}\\
+\lsrc{UpFinalBridgeRates}{49}{345} & \texttt{UpFinalBridgeRates:49} & \texttt{Control}\\
+\lsrc{UpFinalBridgeRates}{63}{346} & \texttt{UpFinalBridgeRates:63} & \texttt{control\_limit}\\
+\lsrc{UpChebRealMass}{57}{347} & \texttt{UpChebRealMass:57} & \texttt{many\_eligible}\\
+\lsrc{UpChebRealSync}{78}{348} & \texttt{UpChebRealSync:78} & \texttt{simultaneous}\\
+\lsrc{UpChebRealSync}{27}{349} & \texttt{UpChebRealSync:27} & \texttt{stock\_limit}\\
+\lsrc{UpChebRealSync}{45}{350} & \texttt{UpChebRealSync:45} & \texttt{assign\_limit}\\
+\lsrc{UpChebRealPeriod}{13}{351} & \texttt{UpChebRealPeriod:13} & \texttt{periodTarget\_bounds}\\
+\lsrc{UpChebRealPeriod}{47}{352} & \texttt{UpChebRealPeriod:47} & \texttt{periods}\\
+\lsrc{UpFinalCloseLinear}{211}{353} & \texttt{UpFinalCloseLinear:211} & \texttt{height\_grid\_ready}\\
+\lsrc{UpChebRealPhase}{16}{354} & \texttt{UpChebRealPhase:16} & \texttt{CanPlace.next}\\
+\lsrc{UpChebRealCircles}{12}{355} & \texttt{UpChebRealCircles:12} & \texttt{slot\_unique}\\
+\lsrc{UpJetGridHeight}{19}{356} & \texttt{UpJetGridHeight:19} & \texttt{grid\_room}\\
+\lsrc{UpJetGridLate}{66}{357} & \texttt{UpJetGridLate:66} & \texttt{CanPlace.fixed\_past}\\
+\lsrc{UpJetGridChoice}{20}{358} & \texttt{UpJetGridChoice:20} & \texttt{fixed\_grid}\\
+\lsrc{UpFinalPlanSetup}{87}{359} & \texttt{UpFinalPlanSetup:87} & \texttt{closed\_superset\_nonempty}\\
+\lsrc{UpFinalPlanGrid}{173}{360} & \texttt{UpFinalPlanGrid:173} & \texttt{symOf}\\
+\lsrc{UpFinalPlanGrid}{442}{361} & \texttt{UpFinalPlanGrid:442} & \texttt{allocate\_yg}\\
+\lsrc{UpFinalJointSetup}{31}{362} & \texttt{UpFinalJointSetup:31} & \texttt{joint\_polar\_setup}\\
+\lsrc{UpFinalJointParams}{41}{363} & \texttt{UpFinalJointParams:41} & \texttt{JointSetup}\\
+\lsrc{UpFinalDirectScale}{47}{364} & \texttt{UpFinalDirectScale:47} & \texttt{scale\_error}\\
+\lsrc{UpFinalDirectScale}{60}{365} & \texttt{UpFinalDirectScale:60} & \texttt{scale\_secant}\\
+\lsrc{UpFinalPlanBounds}{4417}{366} & \texttt{UpFinalPlanBounds:4417} & \texttt{globalPackets\_select\_shift\_lower}\\
+\lsrc{UpFinalJointMid}{48}{367} & \texttt{UpFinalJointMid:48} & \texttt{single\_at\_zero}\\
+\lsrc{UpFinalJointMid}{115}{368} & \texttt{UpFinalJointMid:115} & \texttt{single\_at\_top}\\
+\lsrc{UpFinalJointMid}{143}{369} & \texttt{UpFinalJointMid:143} & \texttt{single\_empty\_at\_mid}\\
+\lsrc{UpFinalJointMid}{275}{370} & \texttt{UpFinalJointMid:275} & \texttt{single\_step\_mid\_le}\\
+\lsrc{UpTensorSplitLane}{13}{371} & \texttt{UpTensorSplitLane:13} & \texttt{twinIndex}\\
+\lsrc{UpFinalJointData}{84}{372} & \texttt{UpFinalJointData:84} & \texttt{JointSelection}\\
+\lsrc{UpPolarDualBill}{15}{373} & \texttt{UpPolarDualBill:15} & \texttt{rowRate\_eq}\\
+\lsrc{UpChebMetricSelected}{25}{374} & \texttt{UpChebMetricSelected:25} & \texttt{physicalJet}\\
+\lsrc{UpPolarTotals}{9}{375} & \texttt{UpPolarTotals:9} & \texttt{mainBill}\\
+\lsrc{UpFinalJointCore}{660}{376} & \texttt{UpFinalJointCore:660} & \texttt{convex\_secant\_bound}\\
+\lsrc{UpFinalJointVary}{451}{377} & \texttt{UpFinalJointVary:451} & \texttt{subslice\_secant\_bound}\\
+\lsrc{UpFinalJointVary}{70}{378} & \texttt{UpFinalJointVary:70} & \texttt{single\_coord\_uniform}\\
+\lsrc{UpFinalJointVary}{164}{379} & \texttt{UpFinalJointVary:164} & \texttt{subslice\_variation}\\
+\lsrc{UpFinalFillMenu}{2216}{380} & \texttt{UpFinalFillMenu:2216} & \texttt{polar\_select\_fill\_shift}\\
+\lsrc{UpFinalJointPick}{25}{381} & \texttt{UpFinalJointPick:25} & \texttt{joint\_polar\_selection}\\
+\lsrc{UpFinalSheetPartLiveFee}{73}{382} & \texttt{UpFinalSheetPartLiveFee:73} & \texttt{maxRows\_le}\\
+\lsrc{UpFinalSheetPartLate}{90}{383} & \texttt{UpFinalSheetPartLate:90} & \texttt{feeBudget}\\
+\lsrc{UpFinalSheetPartLate}{121}{384} & \texttt{UpFinalSheetPartLate:121} & \texttt{concrete\_fees}\\
+\lsrc{UpFinalBridgeReserve}{73}{385} & \texttt{UpFinalBridgeReserve:73} & \texttt{actualReserve}\\
+\lsrc{UpFinalBridgeStages}{88}{386} & \texttt{UpFinalBridgeStages:88} & \texttt{concrete\_stage}\\
+\lsrc{UpReserveMean}{34}{387} & \texttt{UpReserveMean:34} & \texttt{prefix\_chain}\\
+\lsrc{UpChebPriceChain}{50}{388} & \texttt{UpChebPriceChain:50} & \texttt{ReserveSteps.bound}\\
+\lsrc{UpChebMetricRows}{21}{389} & \texttt{UpChebMetricRows:21} & \texttt{hot\_det}\\
+\lsrc{ScalarFrameOrder}{13}{390} & \texttt{ScalarFrameOrder:13} & \texttt{pure\_det}\\
+\lsrc{UpFinalBridgePhi}{104}{391} & \texttt{UpFinalBridgePhi:104} & \texttt{actualProgram}\\
+\lsrc{UpFinalBridgePhi}{109}{392} & \texttt{UpFinalBridgePhi:109} & \texttt{program\_aligned}\\
+\lsrc{UpFinalBridgeMean}{91}{393} & \texttt{UpFinalBridgeMean:91} & \texttt{mean\_rate}\\
+\lsrc{UpFinalBridgeFit}{60}{394} & \texttt{UpFinalBridgeFit:60} & \texttt{split\_fit}\\
+\lsrc{UpFinalSheetPartRead}{206}{395} & \texttt{UpFinalSheetPartRead:206} & \texttt{stageRun\_atTime\_of\_split\_fit\_noBasal\_of\_read}\\
+\lsrc{UpFinalBridgeAtTime}{76}{396} & \texttt{UpFinalBridgeAtTime:76} & \texttt{at\_time\_closed}\\
+\lsrc{UpFinalBridgeBoard}{108}{397} & \texttt{UpFinalBridgeBoard:108} & \texttt{concrete\_widths}\\
+\lsrc{UpFinalBridgeBudget}{126}{398} & \texttt{UpFinalBridgeBudget:126} & \texttt{budget\_one}\\
+\lsrc{UpFinalBridgeInput}{112}{399} & \texttt{UpFinalBridgeInput:112} & \texttt{concrete\_input}\\
+\lsrc{UpFinalBridgeStages}{84}{400} & \texttt{UpFinalBridgeStages:84} & \texttt{concrete\_layout}\\
+\lsrc{UpFinalSheetPartMake}{30}{401} & \texttt{UpFinalSheetPartMake:30} & \texttt{make\_sheets}\\
+\lsrc{UpFinalBridgeSelected}{60}{402} & \texttt{UpFinalBridgeSelected:60} & \texttt{witness\_of\_selection}\\
+\lsrc{UpJetGridStage}{88}{403} & \texttt{UpJetGridStage:88} & \texttt{staged\_of\_grid}\\
+\lsrc{UpFinalBridgePolar}{114}{404} & \texttt{UpFinalBridgePolar:114} & \texttt{fixed\_of\_sheets}\\
+\lsrc{UpFinalBridgeOuter}{66}{405} & \texttt{UpFinalBridgeOuter:66} & \texttt{grid\_of\_fixed}\\
+\lsrc{UpFinalPlanSheet}{21}{406} & \texttt{UpFinalPlanSheet:21} & \texttt{grid\_of\_assembly}\\
+\lsrc{UpFinalCloseQuant}{319}{407} & \texttt{UpFinalCloseQuant:319} & \texttt{graphTrials\_of\_gridBridge}\\
+\lsrc{UpFinalCloseQuant}{463}{408} & \texttt{UpFinalCloseQuant:463} & \texttt{stageRoute\_of\_gridBridge}\\
+\lsrc{UpChebPriceDebit}{182}{409} & \texttt{UpChebPriceDebit:182} & \texttt{uniform}\\
+\lsrc{UpChebPriceSettle}{56}{410} & \texttt{UpChebPriceSettle:56} & \texttt{settled}\\
+\lsrc{PriceWarmPF}{31}{411} & \texttt{PriceWarmPF:31} & \texttt{mult\_sum}\\
+\lsrc{PriceWarmSum}{21}{412} & \texttt{PriceWarmSum:21} & \texttt{past\_split}\\
+\lsrc{UpChebPriceMean}{20}{413} & \texttt{UpChebPriceMean:20} & \texttt{paid\_mean}\\
+\lsrc{UpChebPriceSettle}{92}{414} & \texttt{UpChebPriceSettle:92} & \texttt{bills}\\
+\lsrc{UpChebPriceMaster}{82}{415} & \texttt{UpChebPriceMaster:82} & \texttt{master}\\
+\lsrc{UpChebPriceCharges}{59}{416} & \texttt{UpChebPriceCharges:59} & \texttt{calibrated\_charges}\\
+\lsrc{UpChebPriceBills}{47}{417} & \texttt{UpChebPriceBills:47} & \texttt{Bills.total}\\
+\lsrc{UpChebEnlarge}{48}{418} & \texttt{UpChebEnlarge:48} & \texttt{enlarge}\\
+\lsrc{UpChebPriceVarying}{43}{419} & \texttt{UpChebPriceVarying:43} & \texttt{calibrated\_varying}\\
+\lsrc{UpAverageFee}{30}{420} & \texttt{UpAverageFee:30} & \texttt{average\_fee}\\
+\lsrc{UpChebExecution}{25}{421} & \texttt{UpChebExecution:25} & \texttt{execution}\\
+\lsrc{UpChebRunSupply}{42}{422} & \texttt{UpChebRunSupply:42} & \texttt{supply}\\
+\lsrc{UpChebTrial}{59}{423} & \texttt{UpChebTrial:59} & \texttt{trial\_of\_calibrated}\\
+\lsrc{UpChebPriceRoute}{13}{424} & \texttt{UpChebPriceRoute:13} & \texttt{charges\_of\_route}\\
+\lsrc{UpChebPriceEnd}{51}{425} & \texttt{UpChebPriceEnd:51} & \texttt{calibration\_of\_charges}\\
+\lsrc{UpChebExperiment}{63}{426} & \texttt{UpChebExperiment:63} & \texttt{experiment\_of\_configured}\\
+\lsrc{UpChebEnd}{50}{427} & \texttt{UpChebEnd:50} & \texttt{trials\_of\_calibration}\\
+\lsrc{Application}{522}{428} & \texttt{Application:522} & \texttt{remaining12}\\
+\lsrc{UpConclusion}{8}{429} & \texttt{UpConclusion:8} & \texttt{negative\_of\_trials}\\
+\lsrc{UpFinalCloseQuant}{470}{430} & \texttt{UpFinalCloseQuant:470} & \texttt{negative\_of\_gridBridge}\\
+\lsrc{UpFinalSolution}{14}{431} & \texttt{UpFinalSolution:14} & \texttt{erdos\_137}\\
+\lsrc{Erdos137/Basic}{15}{432} & \texttt{Erdos137/Basic:15} & \texttt{Powerful}\\
+\lsrc{Erdos137/Basic}{29}{433} & \texttt{Erdos137/Basic:29} & \texttt{block\_Ioc}\\
+\lsrc{UpFinalCloseStatement}{88}{434} & \texttt{UpFinalCloseStatement:88} & \texttt{StatementCheck\_consecutive\_positive}\\
+\lsrc{UpFinalSolution}{19}{435} & \texttt{UpFinalSolution:19} & \texttt{erdos\_137\_prime}\\
+\lsrc{UpFinalCloseStatement}{56}{436} & \texttt{UpFinalCloseStatement:56} & \texttt{StatementCheck}\\
+\lsrc{UpFinalSolution}{24}{437} & \texttt{UpFinalSolution:24} & \texttt{erdos\_137\_formal\_conjectures}\\
+\end{longtable}
+\endgroup
+\end{document}

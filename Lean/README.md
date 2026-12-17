@@ -4,6 +4,14 @@
 
 See the [verification record](AUDIT.md) for the checks run on this version.
 
+## Mathematical companion
+
+Xiru An, [*A prime of multiplicity one in every product of three or more consecutive positive integers*](Erdos-137-Lean.pdf), 17 December 2026. [LaTeX source](Erdos-137-Lean.tex) · [Correspondence table](Correspondence.md)
+
+Theorem 1 is the witness statement. Sections 2 and 3 treat lengths up to twelve and all larger lengths. Sections 4 and 5 prove the height estimate used in Section 2 and construct the simultaneous trials. Section 6 concludes the argument and relates the formulations. Appendix A links the formal results to the [proof commit](https://github.com/dawncx0825/jsp-000141-erdos-137/commit/440bfff66c97b0fa8dfd8b6299a359ba4e201a54). Each reference in the text and index points to a source line at that commit. The prose relies on the linked formal lemmas and the detailed certificate data. The first preprint uses a different calculation at lengths 13 through 17.
+
+Xiru An directed the work. OpenAI Codex and parallel agents prepared this exposition and performed internal comparisons with the Lean sources. The contribution statement in Section 6 and the credits below apply. To typeset a copy, run `tectonic Erdos-137-Lean.tex` in a separate directory containing the manuscript source.
+
 ## Reproduction
 
 Use a fresh checkout with elan, Bash, Git and Python 3.10 or newer on a 64-bit Linux system. The project pins Lean 4.34.1 and mathlib. Internet access is needed to fetch the toolchain, mathlib and its dependencies. All other Lean source dependencies are included.
